@@ -1,0 +1,12 @@
+*.gem
+Gemfile.lock
+doc/
+.yardoc/
+.bundle
+vendor/
+coverage/
+.ruby-version
+pkg/
+tmp/
+.venv/
+__pycache__/

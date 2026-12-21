@@ -1,0 +1,30 @@
+plugins:
+  - rubocop-performance
+  - rubocop-rspec
+
+AllCops:
+  TargetRubyVersion: 3.4
+  NewCops: enable
+  DisplayCopNames: true
+  SuggestExtensions: false
+  Exclude:
+    - 'vendor/**/*'
+    - 'tmp/**/*'
+
+Style/FrozenStringLiteralComment:
+  EnforcedStyle: never
+
+Style/Documentation:
+  Enabled: false
+
+Metrics/ParameterLists:
+  CountKeywordArgs: false
+
+Metrics/MethodLength:
+  CountAsOne: ['hash', 'array']
+
+# These specs build their examples from fixture files.
+RSpec/LeakyLocalVariable:
+  Exclude:
+    - 'spec/parity_spec.rb'
+    - 'spec/counterweight/pairwise_sum_spec.rb'

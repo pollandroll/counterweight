@@ -1,0 +1,53 @@
+{
+ "name": "error_all_rows_incomplete",
+ "weightipy_version": "0.4.2",
+ "rim_params": {
+  "cap": 4.0
+ },
+ "targets": [
+  [
+   "gender",
+   [
+    [
+     "male",
+     49.0
+    ],
+    [
+     "female",
+     51.0
+    ]
+   ]
+  ],
+  [
+   "age",
+   [
+    [
+     "18-34",
+     30.0
+    ],
+    [
+     "35-49",
+     40.0
+    ],
+    [
+     "50+",
+     30.0
+    ]
+   ]
+  ]
+ ],
+ "rows": [
+  {
+   "id": 1,
+   "gender": "male"
+  },
+  {
+   "id": 2,
+   "age": "18-34"
+  }
+ ],
+ "expected": {
+  "error": "no_complete_rows",
+  "message": "ValueError: zero-size array to reduction operation maximum which has no identity"
+ }
+}

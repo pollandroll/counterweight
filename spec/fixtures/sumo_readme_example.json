@@ -1,0 +1,66 @@
+{
+ "name": "sumo_readme_example",
+ "weightipy_version": "0.4.2",
+ "rim_params": {
+  "cap": 4.0
+ },
+ "targets": [
+  [
+   "345",
+   [
+    [
+     678,
+     49.0
+    ],
+    [
+     679,
+     51.0
+    ]
+   ]
+  ],
+  [
+   "346",
+   [
+    [
+     680,
+     30.0
+    ],
+    [
+     681,
+     40.0
+    ],
+    [
+     682,
+     30.0
+    ]
+   ]
+  ]
+ ],
+ "rows": [
+  {
+   "interview_id": 1,
+   "346": 680,
+   "345": 678
+  },
+  {
+   "interview_id": 2,
+   "346": 681,
+   "345": 679
+  }
+ ],
+ "expected": {
+  "weights": [
+   0.6,
+   0.8
+  ],
+  "report": {
+   "Total: unweighted": 2.0,
+   "Total: weighted": 1.4,
+   "Weighting efficiency": 97.99999999999999,
+   "Iterations required": 4.0,
+   "Minimum weight factor": 0.6,
+   "Maximum weight factor": 0.8,
+   "Weight factor ratio": 1.3333333333333335
+  }
+ }
+}

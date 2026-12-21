@@ -1,0 +1,426 @@
+{
+ "name": "error_targets_not_100",
+ "weightipy_version": "0.4.2",
+ "rim_params": {},
+ "targets": [
+  [
+   "gender",
+   [
+    [
+     "male",
+     49.0
+    ],
+    [
+     "female",
+     50.0
+    ]
+   ]
+  ]
+ ],
+ "rows": [
+  {
+   "id": 1,
+   "gender": "female"
+  },
+  {
+   "id": 2,
+   "gender": "male"
+  },
+  {
+   "id": 3,
+   "gender": "male"
+  },
+  {
+   "id": 4,
+   "gender": "female"
+  },
+  {
+   "id": 5,
+   "gender": "female"
+  },
+  {
+   "id": 6,
+   "gender": "female"
+  },
+  {
+   "id": 7,
+   "gender": "male"
+  },
+  {
+   "id": 8,
+   "gender": "female"
+  },
+  {
+   "id": 9,
+   "gender": "female"
+  },
+  {
+   "id": 10,
+   "gender": "female"
+  },
+  {
+   "id": 11,
+   "gender": "male"
+  },
+  {
+   "id": 12,
+   "gender": "male"
+  },
+  {
+   "id": 13,
+   "gender": "female"
+  },
+  {
+   "id": 14,
+   "gender": "male"
+  },
+  {
+   "id": 15,
+   "gender": "female"
+  },
+  {
+   "id": 16,
+   "gender": "male"
+  },
+  {
+   "id": 17,
+   "gender": "male"
+  },
+  {
+   "id": 18,
+   "gender": "male"
+  },
+  {
+   "id": 19,
+   "gender": "male"
+  },
+  {
+   "id": 20,
+   "gender": "female"
+  },
+  {
+   "id": 21,
+   "gender": "male"
+  },
+  {
+   "id": 22,
+   "gender": "male"
+  },
+  {
+   "id": 23,
+   "gender": "male"
+  },
+  {
+   "id": 24,
+   "gender": "female"
+  },
+  {
+   "id": 25,
+   "gender": "female"
+  },
+  {
+   "id": 26,
+   "gender": "male"
+  },
+  {
+   "id": 27,
+   "gender": "female"
+  },
+  {
+   "id": 28,
+   "gender": "male"
+  },
+  {
+   "id": 29,
+   "gender": "male"
+  },
+  {
+   "id": 30,
+   "gender": "male"
+  },
+  {
+   "id": 31,
+   "gender": "female"
+  },
+  {
+   "id": 32,
+   "gender": "male"
+  },
+  {
+   "id": 33,
+   "gender": "male"
+  },
+  {
+   "id": 34,
+   "gender": "female"
+  },
+  {
+   "id": 35,
+   "gender": "male"
+  },
+  {
+   "id": 36,
+   "gender": "female"
+  },
+  {
+   "id": 37,
+   "gender": "male"
+  },
+  {
+   "id": 38,
+   "gender": "female"
+  },
+  {
+   "id": 39,
+   "gender": "male"
+  },
+  {
+   "id": 40,
+   "gender": "male"
+  },
+  {
+   "id": 41,
+   "gender": "female"
+  },
+  {
+   "id": 42,
+   "gender": "female"
+  },
+  {
+   "id": 43,
+   "gender": "female"
+  },
+  {
+   "id": 44,
+   "gender": "male"
+  },
+  {
+   "id": 45,
+   "gender": "female"
+  },
+  {
+   "id": 46,
+   "gender": "male"
+  },
+  {
+   "id": 47,
+   "gender": "male"
+  },
+  {
+   "id": 48,
+   "gender": "male"
+  },
+  {
+   "id": 49,
+   "gender": "female"
+  },
+  {
+   "id": 50,
+   "gender": "female"
+  },
+  {
+   "id": 51,
+   "gender": "male"
+  },
+  {
+   "id": 52,
+   "gender": "female"
+  },
+  {
+   "id": 53,
+   "gender": "female"
+  },
+  {
+   "id": 54,
+   "gender": "male"
+  },
+  {
+   "id": 55,
+   "gender": "female"
+  },
+  {
+   "id": 56,
+   "gender": "female"
+  },
+  {
+   "id": 57,
+   "gender": "male"
+  },
+  {
+   "id": 58,
+   "gender": "female"
+  },
+  {
+   "id": 59,
+   "gender": "female"
+  },
+  {
+   "id": 60,
+   "gender": "female"
+  },
+  {
+   "id": 61,
+   "gender": "male"
+  },
+  {
+   "id": 62,
+   "gender": "male"
+  },
+  {
+   "id": 63,
+   "gender": "female"
+  },
+  {
+   "id": 64,
+   "gender": "female"
+  },
+  {
+   "id": 65,
+   "gender": "male"
+  },
+  {
+   "id": 66,
+   "gender": "female"
+  },
+  {
+   "id": 67,
+   "gender": "female"
+  },
+  {
+   "id": 68,
+   "gender": "female"
+  },
+  {
+   "id": 69,
+   "gender": "male"
+  },
+  {
+   "id": 70,
+   "gender": "female"
+  },
+  {
+   "id": 71,
+   "gender": "male"
+  },
+  {
+   "id": 72,
+   "gender": "male"
+  },
+  {
+   "id": 73,
+   "gender": "male"
+  },
+  {
+   "id": 74,
+   "gender": "female"
+  },
+  {
+   "id": 75,
+   "gender": "female"
+  },
+  {
+   "id": 76,
+   "gender": "female"
+  },
+  {
+   "id": 77,
+   "gender": "female"
+  },
+  {
+   "id": 78,
+   "gender": "male"
+  },
+  {
+   "id": 79,
+   "gender": "male"
+  },
+  {
+   "id": 80,
+   "gender": "female"
+  },
+  {
+   "id": 81,
+   "gender": "female"
+  },
+  {
+   "id": 82,
+   "gender": "male"
+  },
+  {
+   "id": 83,
+   "gender": "male"
+  },
+  {
+   "id": 84,
+   "gender": "male"
+  },
+  {
+   "id": 85,
+   "gender": "female"
+  },
+  {
+   "id": 86,
+   "gender": "male"
+  },
+  {
+   "id": 87,
+   "gender": "female"
+  },
+  {
+   "id": 88,
+   "gender": "female"
+  },
+  {
+   "id": 89,
+   "gender": "male"
+  },
+  {
+   "id": 90,
+   "gender": "male"
+  },
+  {
+   "id": 91,
+   "gender": "male"
+  },
+  {
+   "id": 92,
+   "gender": "male"
+  },
+  {
+   "id": 93,
+   "gender": "male"
+  },
+  {
+   "id": 94,
+   "gender": "male"
+  },
+  {
+   "id": 95,
+   "gender": "male"
+  },
+  {
+   "id": 96,
+   "gender": "male"
+  },
+  {
+   "id": 97,
+   "gender": "female"
+  },
+  {
+   "id": 98,
+   "gender": "female"
+  },
+  {
+   "id": 99,
+   "gender": "male"
+  },
+  {
+   "id": 100,
+   "gender": "female"
+  }
+ ],
+ "expected": {
+  "error": "invalid_targets",
+  "message": "ValueError: *** Stopping: Scheme \"scheme\", group \"group\" ***\nThe targets for the variable \"gender\" do not add up to 100.\nTarget sum is: dict_values([49.0, 50.0])\n"
+ }
+}
