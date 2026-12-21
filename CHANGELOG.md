@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## 0.1.0 (2026-12-21)
 
 - Core RIM weighting for a single group of targets, ported from weightipy 0.4.2
   and checked against it.
