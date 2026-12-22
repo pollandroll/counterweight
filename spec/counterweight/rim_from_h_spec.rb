@@ -16,6 +16,12 @@ RSpec.describe Counterweight::Rim, '.from_h' do
     expect([scheme.name, scheme.cap, scheme.total]).to eq(['wave 1', 3, 500])
   end
 
+  it 'adds up whole numbers and floats as Python does' do
+    scheme = described_class.from_h({ gender: { 'm' => 4821, 'f' => 5179.37, 'x' => 12.81, 'y' => 7 } })
+
+    expect(scheme.groups['global_group'].targets.dig(0, 1, 'm')).to eq(4821 / 10_020.179999999998 * 100)
+  end
+
   it 'refuses targets that add up to zero' do
     expect { described_class.from_h({ gender: { 'm' => 0, 'f' => 0 } }) }
       .to raise_error(Counterweight::InvalidTargetsError, /"gender" add up to zero/)
@@ -31,7 +37,7 @@ RSpec.describe Counterweight::Rim, '.from_h' do
 
     it 'makes a group of each segment' do
       expect(scheme.groups.transform_values(&:filter))
-        .to eq('north' => { region: ['north'] }, 'south' => { region: ['south'] })
+        .to eq('north' => { region: ['north', :north] }, 'south' => { region: ['south', :south] })
     end
 
     it 'weights each segment to its targets and to its share' do
@@ -68,6 +74,14 @@ RSpec.describe Counterweight::Rim, '.from_h' do
       scheme = described_class.from_rows(census, columns: [:gender], frequency: :n, cap: 5)
 
       expect(scheme.weight(rows).weights.first(3)).to eq([0.98, 0.98, 1.02])
+    end
+
+    it 'matches the segments of a column coded with symbols' do
+      census = [[:north, 'm', 1], [:north, 'f', 1], [:south, 'm', 1], [:south, 'f', 5]]
+               .map { |region, gender, n| { region:, gender:, n: } }
+      scheme = described_class.from_rows(census, columns: [:gender], frequency: :n, segment_by: :region)
+
+      expect(scheme.weight(census).weights.map { it.round(9) }).to eq([0.5, 0.5, 0.5, 2.5])
     end
 
     it 'derives them for each segment' do

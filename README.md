@@ -115,7 +115,8 @@ scheme = Counterweight::Rim.from_h({
 ```
 
 The three keys can be symbols or strings. A segment named after a number, such
-as `'1'`, holds the rows coded `'1'` and those coded `1`. The group of a hash
+as `'1'`, holds the rows coded `'1'` and those coded `1`, and a segment named
+`'north'` holds the rows coded `'north'` and those coded `:north`. The group of a hash
 without segments is named `global_group`.
 
 ### Schemes from reference data
@@ -247,6 +248,10 @@ These follow weightipy.
   random one.
 - Variable names keep their type in the targets derived from a table of
   totals. weightipy turns them into strings.
+- A segment derived from a column of whole numbers is named `"1"`. weightipy
+  names it `"1.0"` when the column also holds a missing value, which makes
+  pandas read it as floats. The rows of the segment and their weights are the
+  same.
 - With targets derived by `Targets.from_rows` or `.from_long_rows` and then
   passed to `Rim.from_h`, the weights of a segmented scheme can differ from
   weightipy's in the last bit: it adds up the segment sizes in another way

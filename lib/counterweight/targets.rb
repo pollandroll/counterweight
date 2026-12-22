@@ -11,7 +11,7 @@ module Counterweight
   #
   # This module derives such a hash from reference data, and Rim.from_h turns
   # one into a scheme. Port of weightipy's scheme module. Each sum is taken as
-  # pandas or Python takes it, to round as they do; Array#sum is Python's sum.
+  # pandas or Python takes it, to round as they do.
   module Targets
     # The name weightipy gives the only group of a scheme without segments.
     GLOBAL_GROUP = 'global_group'.freeze
@@ -108,7 +108,7 @@ module Counterweight
 
     def percentages(distributions)
       distributions.to_h do |column, shares|
-        sum = shares.values.sum
+        sum = python_sum(shares.values)
         raise InvalidTargetsError, %(The targets for the variable "#{column}" add up to zero.) if sum.zero?
 
         [column, shares.transform_values { it.fdiv(sum) * 100 }]
@@ -116,18 +116,42 @@ module Counterweight
     end
 
     def segment_shares(sizes, derived)
-      sum = derived ? sizes.values.inject(0, :+) : sizes.values.sum # rubocop:disable Performance/Sum
+      sum = derived ? sizes.values.inject(0, :+) : python_sum(sizes.values) # rubocop:disable Performance/Sum
       raise InvalidGroupTargetsError, 'The segment targets add up to zero.' if sum.zero?
 
       sizes.transform_values { it.fdiv(sum) * 100 }
     end
 
-    # A segment named "1" holds the rows coded "1" and those coded 1.
+    # Python's sum. Whole numbers add up exactly and the first float joins
+    # them plainly. From then on a float is added with compensation, as
+    # Array#sum adds it, and a whole number without.
+    def python_sum(values)
+      integers = values.take_while { it.is_a?(Integer) }
+      first, *others = values.drop(integers.size)
+      return integers.sum unless first
+
+      compensation = 0.0
+      sum = others.inject(integers.sum + first) do |sum, value|
+        raised = sum + value
+        compensation += lost(sum, value, raised) unless value.is_a?(Integer)
+        raised
+      end
+      sum + compensation
+    end
+
+    # What adding value to sum rounded off.
+    def lost(sum, value, raised)
+      sum.abs >= value.abs ? (sum - raised) + value : (value - raised) + sum
+    end
+
+    # A segment named "1" holds the rows coded "1" and those coded 1, and a
+    # segment named "north" those coded "north" and those coded :north.
     def segment_codes(segment)
-      [segment, segment.to_s, Float(segment.to_s, exception: false)].compact
+      name = segment.to_s
+      [segment, name, name.to_sym, Float(name, exception: false)].compact
     end
 
     private_class_method :segmented, :sums_by_code, :by_code, :kahan_sum, :total, :missing?, :percentages,
-                         :segment_shares, :segment_codes
+                         :segment_shares, :python_sum, :lost, :segment_codes
   end
 end

@@ -322,6 +322,10 @@ def scheme_cases():
     run_scheme("scheme_from_fractions", survey, fractions)
     run_scheme("scheme_with_total", survey, counts, total=1500)
 
+    # Python's sum compensates for floats, but not for the whole numbers among them.
+    mixed = {"gender": {"male": 4821, "female": 5179.37, "other": 12.81}, "age": {"18-34": 2, "35-49": 3.5, "50+": 3}}
+    run_scheme("scheme_from_whole_numbers_and_floats", survey, mixed)
+
     regions = {"segment_by": "region",
                "segment_targets": {"north": 1210, "south": 3405.5, "east": 2790, "west": 2594.5},
                "segments": {"north": counts, "south": fractions, "east": counts,
