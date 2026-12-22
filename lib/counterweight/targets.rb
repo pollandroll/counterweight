@@ -62,8 +62,7 @@ module Counterweight
 
     # One entry per value of the column, in order, as { segment_targets:, segments: }.
     def segmented(rows, column)
-      segments = sorted(rows.group_by { Raking.normalize(it[column]) }.except(nil))
-                 .to_h { |segment, subset| [segment.to_s, yield(subset)] }
+      segments = by_code(rows, column).to_h { |segment, subset| [segment.to_s, yield(subset)] }
       { segment_by: column, segment_targets: segments.transform_values(&:first),
         segments: segments.transform_values(&:last) }
     end
@@ -71,15 +70,16 @@ module Counterweight
     # { code => sum of the frequencies of its rows }, codes in order. Rows
     # without a code or a frequency are left out, as pandas leaves them.
     def sums_by_code(rows, column, frequency)
-      frequencies = rows.group_by { Raking.normalize(it[column]) }.except(nil)
-      sorted(frequencies).transform_values { |group| kahan_sum(group.map { it[frequency] }.reject { missing?(it) }) }
+      by_code(rows, column).transform_values { |group| kahan_sum(group.map { it[frequency] }.reject { missing?(it) }) }
     end
 
-    def sorted(hash)
-      hash.sort_by(&:first).to_h
+    # { code => its rows }, codes in order, without the rows that have none.
+    def by_code(rows, column)
+      groups = rows.group_by { Raking.normalize(it[column]) }.except(nil)
+      groups.sort_by(&:first).to_h
     rescue ArgumentError
       # Codes of several types have no order: they stay as first met.
-      hash
+      groups
     end
 
     # The sum of a pandas group: compensated, unlike numpy's.
@@ -126,5 +126,8 @@ module Counterweight
     def segment_codes(segment)
       [segment, segment.to_s, Float(segment.to_s, exception: false)].compact
     end
+
+    private_class_method :segmented, :sums_by_code, :by_code, :kahan_sum, :total, :missing?, :percentages,
+                         :segment_shares, :segment_codes
   end
 end
