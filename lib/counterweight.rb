@@ -1,6 +1,5 @@
 require_relative 'counterweight/version'
 require_relative 'counterweight/errors'
-require_relative 'counterweight/pairwise_sum'
 require_relative 'counterweight/summary'
 require_relative 'counterweight/raking'
 require_relative 'counterweight/group'

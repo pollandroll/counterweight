@@ -177,22 +177,7 @@ INTEGER_CODES = {"q1": {1: 70, 2: 30}, "q2": {10: 20, 20: 30, 30: 50}}
 INTEGER_TARGETS = [{"q1": {1: 50.0, 2: 50.0}}, {"q2": {10: 33.0, 20: 33.0, 30: 34.0}}]
 
 
-def numpy_sums():
-    """Reference sums for PairwiseSum, as hex floats to keep every bit."""
-    rng = random.Random(7)
-    cases = []
-    for size in [*range(1, 20), 127, 128, 129, 255, 256, 257, 1000, 4097]:
-        values = [rng.uniform(0, 5) * 10 ** rng.randint(-8, 3) for _ in range(size)]
-        cases.append({"values": [value.hex() for value in values],
-                      "sum": float(np.sum(np.array(values))).hex()})
-    (FIXTURES / "numpy").mkdir(parents=True, exist_ok=True)
-    (FIXTURES / "numpy" / "sums.json").write_text(json.dumps(cases) + "\n")
-    print(f"numpy sums: {len(cases)} arrays")
-
-
 def main():
-    numpy_sums()
-
     run("two_variables", sample(1, 300, {"gender": GENDER, "age": AGE}),
         [GENDER_TARGET, AGE_TARGET])
 

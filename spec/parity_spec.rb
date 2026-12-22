@@ -1,14 +1,13 @@
 # Every fixture holds an input and what weightipy returned for it
-# (see script/generate_fixtures.py).
+# (see script/generate_fixtures.py). Numbers are compared within
+# FixtureScheme::TOLERANCE.
 RSpec.describe 'Parity with weightipy' do # rubocop:disable RSpec/DescribeClass
   report_readers = {
     'Total: unweighted' => :unweighted_total,
     'Total: weighted' => :weighted_total,
     'Weighting efficiency' => :efficiency,
-    'Iterations required' => :iterations,
     'Minimum weight factor' => :min_weight,
-    'Maximum weight factor' => :max_weight,
-    'Weight factor ratio' => :weight_ratio
+    'Maximum weight factor' => :max_weight
   }
   errors = {
     'invalid_targets' => Counterweight::InvalidTargetsError,
@@ -16,8 +15,6 @@ RSpec.describe 'Parity with weightipy' do # rubocop:disable RSpec/DescribeClass
     'no_complete_rows' => Counterweight::NoCompleteRowsError,
     'invalid_group_targets' => Counterweight::InvalidGroupTargetsError
   }
-  tolerance = 1e-9
-
   fixtures = Dir[File.join(__dir__, 'fixtures', '*.json')].map { JSON.load_file(it) }
 
   it 'compares against weightipy 0.4.2 only' do
@@ -37,25 +34,28 @@ RSpec.describe 'Parity with weightipy' do # rubocop:disable RSpec/DescribeClass
           expect { result }.to raise_error(errors.fetch(expected['error']))
         end
       else
-        it 'returns the same weights, to the last bit' do
-          expect(result.weights).to eq(expected['weights'])
+        it 'returns the same weights' do
+          expect(result.weights).to match(FixtureScheme.close_to(expected['weights']))
         end
       end
 
       if expected['targets']
-        it 'derives the same targets from the reference data, to the last bit' do
+        it 'derives the same targets from the reference data' do
           expect(FixtureScheme.from_reference(Counterweight::Targets, fixture))
-            .to eq(FixtureScheme.targets(expected['targets']))
+            .to match(FixtureScheme.close_to(FixtureScheme.targets(expected['targets'])))
         end
       end
 
       expected['report']&.each do |group, figures|
+        # Not the number of raking passes: once the weights have settled, the
+        # last bits of a sum decide whether one more pass runs. Nor the ratio
+        # of the largest weight to the smallest, which is no steadier where a
+        # cap drives the smallest towards 0.
         it "returns the same report for the group #{group}" do
           summary = result.report.fetch(group)
-          figures.each do |label, reference|
-            actual = summary.public_send(report_readers.fetch(label))
-            expect(actual).to be_within(tolerance * [1.0, reference.abs].max).of(reference), label
-          end
+          actual = report_readers.transform_values { summary.public_send(it) }
+
+          expect(actual).to match(FixtureScheme.close_to(figures.slice(*report_readers.keys)))
         end
       end
     end

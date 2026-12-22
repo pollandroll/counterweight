@@ -1,7 +1,6 @@
 module Counterweight
   # The raking loop itself, on rows that all have a value for every target
-  # variable. Port of weightipy's Rake class. Sums inside the loop go through
-  # PairwiseSum to round as numpy does.
+  # variable. Port of weightipy's Rake class.
   class Raking
     # Stands in for a target of zero, which would otherwise wipe a category out.
     ZERO_TARGET = 0.00000001
@@ -81,11 +80,11 @@ module Counterweight
       @cells.each { |indices, target| rake(indices, target) }
       (@cap_slack.zero? ? cap_exactly : cap_with_slack) if @cap.positive?
       weights = @weights
-      PairwiseSum.sum(Array.new(@size) { (weights[it] - previous[it]).abs })
+      @size.times.sum { (weights[it] - previous[it]).abs }
     end
 
     def rake(indices, target)
-      multiplier = target / PairwiseSum.sum(@weights.values_at(*indices))
+      multiplier = target / indices.sum { @weights[it] }
       indices.each { @weights[it] *= multiplier }
     end
 
@@ -120,7 +119,7 @@ module Counterweight
       limit = @cap + @cap_slack
       while @weights.max > limit
         @weights.map! { [it, limit].min }
-        mean = PairwiseSum.sum(@weights) / @size
+        mean = @weights.sum / @size
         @weights.map! { it / mean }
       end
     end
