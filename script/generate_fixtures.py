@@ -181,13 +181,11 @@ def main():
         [GENDER_TARGET, AGE_TARGET], error="no_complete_rows", cap=4.0)
 
     group_cases()
+    total_cases()
 
 
 def group_cases():
-    people = {"gender": GENDER, "age": AGE, "region": REGION}
-    older = {"age": {"18-34": 20.0, "35-49": 30.0, "50+": 50.0}}
-    by_gender = [("men", {"gender": "male"}, [AGE_TARGET, REGION_TARGET]),
-                 ("women", {"gender": "female"}, [older, REGION_TARGET])]
+    people, older, by_gender = PEOPLE, OLDER, BY_GENDER
 
     run("groups_by_gender", sample(20, 400, people), groups=by_gender)
 
@@ -234,6 +232,28 @@ def group_cases():
         group_targets={"men": 50.0, "north": 50.0}, error="invalid_group_targets")
     run("error_group_targets_missing_group", sample(20, 400, people), groups=by_gender,
         group_targets={"men": 100.0}, error="invalid_group_targets")
+
+
+PEOPLE = {"gender": GENDER, "age": AGE, "region": REGION}
+OLDER = {"age": {"18-34": 20.0, "35-49": 30.0, "50+": 50.0}}
+BY_GENDER = [("men", {"gender": "male"}, [AGE_TARGET, REGION_TARGET]),
+             ("women", {"gender": "female"}, [OLDER, REGION_TARGET])]
+
+
+def total_cases():
+    run("total", sample(30, 300, {"gender": GENDER, "age": AGE}), [GENDER_TARGET, AGE_TARGET], total=1000)
+    run("total_with_cap", sample(4, 400, {"gender": {"male": 90, "female": 10}, "age": AGE}),
+        [GENDER_TARGET, AGE_TARGET], cap=2.0, total=250.5)
+
+    # The rows that are not raked keep a weight of 1.
+    run("total_missing_answers", sample(31, 300, {"gender": GENDER, "age": AGE}, missing=0.1),
+        [GENDER_TARGET, AGE_TARGET], total=1000)
+
+    run("total_groups", sample(32, 400, PEOPLE), groups=BY_GENDER, total=2000)
+    run("total_group_targets", sample(32, 400, PEOPLE), groups=BY_GENDER,
+        group_targets={"men": 49.0, "women": 51.0}, total=2000)
+    run("total_group_targets_missing_answers", sample(33, 400, PEOPLE, missing=0.05), groups=BY_GENDER,
+        group_targets={"men": 49.0, "women": 51.0}, cap=3.0, total=2000)
 
 
 if __name__ == "__main__":
