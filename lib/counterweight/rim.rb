@@ -7,20 +7,24 @@ module Counterweight
 
     # group_targets: the share of the weighted total each group should hold,
     # as set; empty when the groups are left at their own size.
-    attr_reader :name, :max_iterations, :convcrit, :cap, :cap_slack, :groups, :group_targets
+    attr_reader :name, :max_iterations, :convcrit, :cap, :cap_slack, :total, :groups, :group_targets
 
     # name: optional label for the scheme.
     # cap: maximum weight, strictly above 1; 0 for none.
     # cap_slack: 0 holds every weight to the cap exactly; WEIGHTIPY_CAP_SLACK
     # caps as weightipy does, letting weights exceed the cap by that much.
-    def initialize(name = nil, max_iterations: 1000, convcrit: 0.01, cap: 0, cap_slack: 0)
+    # total: the weighted total to scale the weights to; 0 leaves them at a
+    # mean of 1.
+    def initialize(name = nil, max_iterations: 1000, convcrit: 0.01, cap: 0, cap_slack: 0, total: 0)
       raise InvalidCapError, 'Cap may not be less than or equal to 1.' if cap.positive? && cap <= 1
+      raise ArgumentError, 'Total may not be negative.' if total.negative?
 
       @name = name
       @max_iterations = max_iterations
       @convcrit = convcrit
       @cap = cap
       @cap_slack = cap_slack
+      @total = total
       @groups = {}
       @group_targets = {}
     end
@@ -68,7 +72,7 @@ module Counterweight
     def weight(rows)
       raise InvalidTargetsError, 'The scheme has no targets.' if groups.empty?
 
-      Weighting.new(rows, groups, group_fractions, max_iterations:, convcrit:, cap:, cap_slack:).result
+      Weighting.new(rows, groups, group_fractions, total:, max_iterations:, convcrit:, cap:, cap_slack:).result
     end
 
     private

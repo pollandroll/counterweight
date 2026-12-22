@@ -102,6 +102,11 @@ GENDER_TARGET = {"gender": {"male": 49.0, "female": 51.0}}
 AGE_TARGET = {"age": {"18-34": 30.0, "35-49": 40.0, "50+": 30.0}}
 REGION_TARGET = {"region": {"north": 25.0, "south": 25.0, "east": 25.0, "west": 25.0}}
 
+PEOPLE = {"gender": GENDER, "age": AGE, "region": REGION}
+OLDER = {"age": {"18-34": 20.0, "35-49": 30.0, "50+": 50.0}}
+BY_GENDER = [("men", {"gender": "male"}, [AGE_TARGET, REGION_TARGET]),
+             ("women", {"gender": "female"}, [OLDER, REGION_TARGET])]
+
 INTEGER_CODES = {"q1": {1: 70, 2: 30}, "q2": {10: 20, 20: 30, 30: 50}}
 INTEGER_TARGETS = [{"q1": {1: 50.0, 2: 50.0}}, {"q2": {10: 33.0, 20: 33.0, 30: 34.0}}]
 
@@ -181,29 +186,26 @@ def main():
         [GENDER_TARGET, AGE_TARGET], error="no_complete_rows", cap=4.0)
 
     group_cases()
+    total_cases()
 
 
 def group_cases():
-    people = {"gender": GENDER, "age": AGE, "region": REGION}
-    older = {"age": {"18-34": 20.0, "35-49": 30.0, "50+": 50.0}}
-    by_gender = [("men", {"gender": "male"}, [AGE_TARGET, REGION_TARGET]),
-                 ("women", {"gender": "female"}, [older, REGION_TARGET])]
 
-    run("groups_by_gender", sample(20, 400, people), groups=by_gender)
+    run("groups_by_gender", sample(20, 400, PEOPLE), groups=BY_GENDER)
 
     # Rows with no gender are in no group; rows with no age or region are in
     # their group but not raked.
-    run("groups_missing_answers", sample(21, 400, people, missing=0.05), groups=by_gender, cap=3.0)
+    run("groups_missing_answers", sample(21, 400, PEOPLE, missing=0.05), groups=BY_GENDER, cap=3.0)
 
-    run("groups_partial_coverage", sample(22, 400, people),
+    run("groups_partial_coverage", sample(22, 400, PEOPLE),
         groups=[("north", {"region": "north"}, [GENDER_TARGET, AGE_TARGET]),
-                ("south", {"region": "south"}, [GENDER_TARGET, older])])
+                ("south", {"region": "south"}, [GENDER_TARGET, OLDER])])
 
-    run("groups_filter_on_several_codes", sample(23, 400, people),
+    run("groups_filter_on_several_codes", sample(23, 400, PEOPLE),
         groups=[("north_south", {"region": ["north", "south"]}, [GENDER_TARGET, AGE_TARGET]),
-                ("east_west", {"region": ["east", "west"]}, [GENDER_TARGET, older])])
+                ("east_west", {"region": ["east", "west"]}, [GENDER_TARGET, OLDER])])
 
-    run("groups_filter_on_two_columns", sample(24, 800, {**people, "panel": {"a": 50, "b": 50}}),
+    run("groups_filter_on_two_columns", sample(24, 800, {**PEOPLE, "panel": {"a": 50, "b": 50}}),
         groups=[("young_men", {"gender": "male", "age": "18-34"}, [REGION_TARGET, {"panel": {"a": 40.0, "b": 60.0}}]),
                 ("young_women", {"gender": "female", "age": "18-34"},
                  [REGION_TARGET, {"panel": {"a": 60.0, "b": 40.0}}])])
@@ -215,25 +217,41 @@ def group_cases():
     # The second group takes the rows both groups hold.
     overlapping = [("men", {"gender": "male"}, [AGE_TARGET, REGION_TARGET]),
                    ("north", {"region": "north"}, [GENDER_TARGET, AGE_TARGET])]
-    run("groups_overlapping", sample(26, 400, people), groups=overlapping)
+    run("groups_overlapping", sample(26, 400, PEOPLE), groups=overlapping)
 
-    run("group_targets", sample(27, 400, people), groups=by_gender, group_targets={"men": 49.0, "women": 51.0})
-    run("group_targets_as_fractions", sample(27, 400, people), groups=by_gender,
+    run("group_targets", sample(27, 400, PEOPLE), groups=BY_GENDER, group_targets={"men": 49.0, "women": 51.0})
+    run("group_targets_as_fractions", sample(27, 400, PEOPLE), groups=BY_GENDER,
         group_targets={"men": 0.3, "women": 0.7})
-    run("group_targets_missing_answers", sample(28, 400, people, missing=0.05), groups=by_gender,
+    run("group_targets_missing_answers", sample(28, 400, PEOPLE, missing=0.05), groups=BY_GENDER,
         group_targets={"men": 49.0, "women": 51.0}, cap=3.0)
-    run("group_targets_partial_coverage", sample(22, 400, people),
+    run("group_targets_partial_coverage", sample(22, 400, PEOPLE),
         groups=[("north", {"region": "north"}, [GENDER_TARGET, AGE_TARGET]),
-                ("south", {"region": "south"}, [GENDER_TARGET, older])],
+                ("south", {"region": "south"}, [GENDER_TARGET, OLDER])],
         group_targets={"north": 60.0, "south": 40.0})
 
-    run("error_group_without_rows", sample(29, 100, people),
+    run("error_group_without_rows", sample(29, 100, PEOPLE),
         groups=[("men", {"gender": "male"}, [AGE_TARGET, REGION_TARGET]),
                 ("other", {"gender": "other"}, [AGE_TARGET, REGION_TARGET])], error="no_complete_rows")
-    run("error_group_targets_overlap", sample(26, 400, people), groups=overlapping,
+    run("error_group_targets_overlap", sample(26, 400, PEOPLE), groups=overlapping,
         group_targets={"men": 50.0, "north": 50.0}, error="invalid_group_targets")
-    run("error_group_targets_missing_group", sample(20, 400, people), groups=by_gender,
+    run("error_group_targets_missing_group", sample(20, 400, PEOPLE), groups=BY_GENDER,
         group_targets={"men": 100.0}, error="invalid_group_targets")
+
+
+def total_cases():
+    run("total", sample(30, 300, {"gender": GENDER, "age": AGE}), [GENDER_TARGET, AGE_TARGET], total=1000)
+    run("total_with_cap", sample(4, 400, {"gender": {"male": 90, "female": 10}, "age": AGE}),
+        [GENDER_TARGET, AGE_TARGET], cap=2.0, total=250.5)
+
+    # The rows that are not raked keep a weight of 1.
+    run("total_missing_answers", sample(31, 300, {"gender": GENDER, "age": AGE}, missing=0.1),
+        [GENDER_TARGET, AGE_TARGET], total=1000)
+
+    run("total_groups", sample(32, 400, PEOPLE), groups=BY_GENDER, total=2000)
+    run("total_group_targets", sample(32, 400, PEOPLE), groups=BY_GENDER,
+        group_targets={"men": 49.0, "women": 51.0}, total=2000)
+    run("total_group_targets_missing_answers", sample(33, 400, PEOPLE, missing=0.05), groups=BY_GENDER,
+        group_targets={"men": 49.0, "women": 51.0}, cap=3.0, total=2000)
 
 
 if __name__ == "__main__":

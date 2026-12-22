@@ -10,7 +10,7 @@ It is a Ruby port of [weightipy](https://github.com/kaitumisuuringute-keskus/Wei
 weightipy-compatible mode, the weights are identical to the last bit.
 
 > **Status: early.** Raking, the weight cap, filtered groups and group targets
-> are ported. weightipy's `total`, scheme builders and validation are not yet.
+> are ported. weightipy's scheme builders and validation are not yet.
 
 ## Installation
 
@@ -94,6 +94,7 @@ targets of the group named and keeps its filter.
 | `cap_slack:` | `0` | `0` holds every weight to the cap exactly. See below. |
 | `max_iterations:` | `1000` | Upper bound on raking passes. |
 | `convcrit:` | `0.01` | Raking stops once a pass no longer cuts the total change in weights by at least this share. |
+| `total:` | `0` | Weighted total to scale the weights to. `0` leaves them at a mean of 1. |
 
 ### Summary
 
@@ -103,10 +104,10 @@ name. `result.summary` is the short form for a scheme with a single group.
 | Reader | Meaning |
 |---|---|
 | `unweighted_total` | Number of rows in the group |
-| `weighted_total` | Sum of their weights, after any scaling to group targets |
+| `weighted_total` | Sum of their weights, after any scaling to group targets or to a total |
 | `efficiency` | Kish's weighting efficiency, in percent |
 | `iterations` | Raking passes run |
-| `min_weight`, `max_weight` | Smallest and largest raked weight, before any scaling to group targets |
+| `min_weight`, `max_weight` | Smallest and largest raked weight, before any scaling |
 | `weight_ratio` | Largest weight divided by the smallest |
 | `converged?` | `false` when raking stopped at `max_iterations` or stalled |
 
@@ -142,6 +143,15 @@ These follow weightipy.
 - A target of 0 is treated as a tiny positive count, not as zero.
 - A cap that the targets cannot be met under wins: the weights respect the cap
   and miss the targets.
+- A `total` scales the raked weights by the total divided by the number of
+  raked rows, and the rows left out of the raking keep their weight of 1 on
+  top. With group targets as well, each group is scaled to its share of the
+  total, the rows left out of the raking included.
+- The weights so add up to the total when the raked weights add up to the
+  number of rows. They add up to less when a category with a target has no
+  respondent: with `total: 1000`, a category at 30% that nobody is in leaves a
+  weighted total of 700.
+- The cap applies to the raked weights, before any scaling to a total.
 
 ### Differences from weightipy
 
@@ -161,6 +171,11 @@ These follow weightipy.
   weightipy fails with a numpy error when a cap is set.
 - The summary is an object with readers, and says whether raking converged.
   weightipy returns a pandas Series and prints convergence warnings.
+- With a `total`, a raked weight of exactly 1 is scaled like the others, and a
+  row in no group stays without a weight. weightipy takes any weight of 1 for a
+  row that was not raked and leaves it out, so a sample already on target gets
+  no weights at all, and it gives a weight of 1 to the rows in no group.
+- A negative `total` raises `ArgumentError`. weightipy ignores it.
 
 ## Development
 
