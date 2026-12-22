@@ -1,7 +1,8 @@
 module Counterweight
   class Error < StandardError; end
 
-  # The targets of a variable do not add up to 100, or its column is absent.
+  # The targets of a variable do not add up to 100, its column is absent, or
+  # none of its categories has both a respondent and a target above 0.
   class InvalidTargetsError < Error; end
 
   # weightipy needs a cap strictly above 1.

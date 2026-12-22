@@ -9,6 +9,9 @@
   a total that depended on which variable was raked last. Weights only change
   for schemes with such a category: `validate` reports it as
   `:missing_in_rows`, and `fit` still shows it with a gap of minus its target.
+- Weighting raises `InvalidTargetsError` when no category of a variable has
+  both a respondent and a target above 0, instead of returning weights close
+  to 0.
 - `Summary#fit` reports how far the weighted sample is from the targets: one
   entry per category with a target (`variable`, `code`, `target`,
   `unweighted`, `weighted`, `gap`), among the rows that were raked.

@@ -62,10 +62,29 @@ RSpec.describe Counterweight::Rim do
   end
 
   context 'when the only categories with respondents have a target of 0' do
-    let(:targets) { [{ age: { 'young' => 0, 'middle' => 0, 'old' => 100 } }] }
+    let(:targets) { [gender, { age: { 'young' => 0, 'middle' => 0, 'old' => 100 } }] }
 
-    it 'divides by nothing, and gives them the tiny weights of a target of 0' do
-      expect(result.weights).to all(be_finite.and(be_between(0, 1e-6)))
+    it 'raises instead of weighting' do
+      expect { result }.to raise_error(
+        Counterweight::InvalidTargetsError,
+        'No category of the variable "age" has both a respondent and a target above 0.'
+      )
+    end
+  end
+
+  context 'when no category with a target has a respondent' do
+    let(:targets) { [gender, { age: { 'old' => 60, 'ancient' => 40 } }] }
+
+    it 'raises as well' do
+      expect { result }.to raise_error(Counterweight::InvalidTargetsError, /variable "age"/)
+    end
+  end
+
+  context 'when a category nobody is in has a target of 0' do
+    let(:age) { { age: { 'young' => 30, 'middle' => 70, 'old' => 0 } } }
+
+    it 'weights to the other targets' do
+      expect(weighted_share(:age, 'young')).to be_within(1e-6).of(30)
     end
   end
 

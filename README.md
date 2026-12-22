@@ -332,6 +332,9 @@ These follow weightipy.
   less (700 here), to a total that depends on which variable is raked last.
   `fit` still compares with the targets as given, and `validate` still reports
   the category as an error.
+- When no category of a variable has both a respondent and a target above 0,
+  there is nothing to share the targets among and weighting raises
+  `InvalidTargetsError`. weightipy returns weights close to 0.
 - Filters are hashes or blocks, not pandas query strings.
 - A group without a filter holds every row, also next to filtered groups.
   weightipy then drops the weights of the rows outside the filtered groups.
