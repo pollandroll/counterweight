@@ -143,9 +143,14 @@ These follow weightipy.
 - A target of 0 is treated as a tiny positive count, not as zero.
 - A cap that the targets cannot be met under wins: the weights respect the cap
   and miss the targets.
-- With a `total`, the raked rows add up to it, and the rows left out of the
-  raking keep their weight of 1 on top. With group targets as well, each group
-  holds its share of the total, the rows left out of the raking included.
+- A `total` scales the raked weights by the total divided by the number of
+  raked rows, and the rows left out of the raking keep their weight of 1 on
+  top. With group targets as well, each group is scaled to its share of the
+  total, the rows left out of the raking included.
+- The weights so add up to the total when the raked weights add up to the
+  number of rows. They add up to less when a category with a target has no
+  respondent: with `total: 1000`, a category at 30% that nobody is in leaves a
+  weighted total of 700.
 - The cap applies to the raked weights, before any scaling to a total.
 
 ### Differences from weightipy
