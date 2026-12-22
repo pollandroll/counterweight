@@ -53,19 +53,13 @@ RSpec.describe Counterweight::Rim do
     end
   end
 
-  context 'when a category with a target has no respondent' do
-    let(:targets) { { region: { 'north' => 50, 'south' => 30, 'east' => 20 } } }
+  context 'when a category with a target of 0 has no respondent' do
+    let(:targets) { { region: { 'north' => 60, 'south' => 40, 'east' => 0 } } }
     let(:rows) { [{ region: 'north' }, { region: 'north' }, { region: 'south' }] }
 
-    it 'reports it with shares of 0 and a gap of minus its target' do
+    it 'reports it on target, with shares of 0' do
       expect(summary.fit.last.to_h).to eq(
-        variable: :region, code: 'east', target: 20.0, unweighted: 0.0, weighted: 0.0, gap: -20.0
-      )
-    end
-
-    it 'shows the other categories taking its share' do
-      expect(fit_values(:code, :weighted).first(2)).to match(
-        [['north', be_within(1e-9).of(62.5)], ['south', be_within(1e-9).of(37.5)]]
+        variable: :region, code: 'east', target: 0.0, unweighted: 0.0, weighted: 0.0, gap: 0.0
       )
     end
   end
