@@ -221,14 +221,69 @@ name. `result.summary` is the short form for a scheme with a single group.
 | Reader | Meaning |
 |---|---|
 | `unweighted_total` | Number of rows in the group |
+| `raked_total` | Number of those rows that were raked: the ones with an answer for every target variable |
 | `weighted_total` | Sum of their weights, after any scaling to group targets or to a total |
 | `efficiency` | Kish's weighting efficiency, in percent |
 | `iterations` | Raking passes run |
 | `min_weight`, `max_weight` | Smallest and largest raked weight, before any scaling |
 | `weight_ratio` | Largest weight divided by the smallest |
 | `converged?` | `false` when raking stopped at `max_iterations` or stalled |
+| `fit` | One entry per category with a target: see below |
+| `max_gap` | Largest distance between a category and its target, in percentage points |
+| `on_target?(within:)` | Whether `max_gap` is at most `within` |
 
-`summary.to_h` gives the stored values as a hash.
+`summary.to_h` gives the stored values as a hash, the entries of `fit` as
+hashes too, so that it can be stored as JSON.
+
+### Distance to the targets
+
+`converged?` says that the weights stopped moving, not that they meet the
+targets. `fit` says where each category ended up:
+
+```ruby
+summary.fit.each { p it.to_h }
+# { variable: :age, code: 'young', target: 30.0, unweighted: 5.0, weighted: 20.0, gap: -10.0 }
+# { variable: :age, code: 'old', target: 70.0, unweighted: 95.0, weighted: 80.0, gap: 10.0 }
+
+summary.max_gap                 # 10.0
+summary.on_target?(within: 0.5) # false
+```
+
+| Reader | Meaning |
+|---|---|
+| `variable`, `code` | The category, as the targets name it |
+| `target` | Share asked for, in percent |
+| `unweighted` | Share of the raked rows in the category, in percent |
+| `weighted` | Share of their weights, in percent |
+| `gap` | `weighted - target`, in percentage points: negative when the category is under-represented |
+
+- The entries come in the order of the targets. A code is the one given in the
+  targets, a whole float alone becoming an integer (`680.0` is `680`).
+- `within:` is required. What gap is acceptable depends on the study, so the
+  caller decides.
+- The shares are among the rows that were raked, within the group, before any
+  scaling to group targets or to a total. Rows left out for want of an answer
+  do not count: compare `raked_total` with `unweighted_total` to see how much
+  of the group the figures cover.
+- A category with a target but no respondent has an entry, with shares of 0
+  and a gap of minus its target.
+- A category in the rows but without a target has no entry. Its rows are raked
+  on the other variables and count in the shares, so the categories of its
+  variable then fall short of their targets together.
+
+Raking can converge and still miss the targets, for three reasons:
+
+1. **The cap is too low.** Some weights sit at the cap (`max_weight` equals
+   it). Raise the cap, or merge small categories.
+2. **A category with a target has no respondent.** Its entry has an
+   `unweighted` share of 0. Merge it with another category.
+3. **The targets contradict each other.** For instance `gender` asks for 60%
+   of men while a combined `gender_age` variable has male categories adding up
+   to 40%. No weight is at the cap and every category has respondents, yet the
+   variable raked last meets its targets and the other misses its own by 20
+   points. Raising the cap or merging categories does not help: the targets
+   themselves have to be fixed. The gem cannot tell that one variable is built
+   from another, so finding this is up to the caller.
 
 ### The cap
 

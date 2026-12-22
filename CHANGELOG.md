@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- `Summary#fit` reports how far the weighted sample is from the targets: one
+  entry per category with a target (`variable`, `code`, `target`,
+  `unweighted`, `weighted`, `gap`), among the rows that were raked.
+  `Summary#max_gap` is the largest gap in percentage points, and
+  `Summary#on_target?(within:)` compares it with a threshold the caller gives.
+  `converged?` keeps its meaning, and the weights do not change.
+- `Summary#raked_total` is the number of rows that were raked, next to
+  `unweighted_total`.
+- `Summary#to_h` gains `raked_total` and `fit`, the latter as an array of
+  hashes.
 - `Result#weights_by(column)` returns the weights as a hash keyed by a column
   of the rows, such as an interview identifier. It raises `InvalidColumnError`
   when a row has no value for the column or when several rows hold the same

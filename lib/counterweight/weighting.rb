@@ -14,6 +14,7 @@ module Counterweight
       @raking_options = raking_options
       @selection = Selection.new(rows)
       @members = groups.transform_values { @selection.indices(it.filter) }
+      @raked = {}
     end
 
     def result
@@ -33,13 +34,19 @@ module Counterweight
     # Rakes the rows of a group and writes their weights at their place. A row
     # in several groups ends with the weight of the last one.
     def rake(group)
+      complete = @raked[group.name] = complete_rows(group)
+      raking = Raking.new(@rows.values_at(*complete), group.targets, **@raking_options).run
+      complete.zip(raking.weights) { |index, weight| @weights[index] = weight }
+      raking
+    end
+
+    # The indices of the rows of a group that can be raked.
+    def complete_rows(group)
       check_columns(group)
       complete = @members[group.name].select { group.complete?(@rows[it]) }
       raise NoCompleteRowsError, no_complete_rows(group) if complete.empty?
 
-      raking = Raking.new(@rows.values_at(*complete), group.targets, **@raking_options).run
-      complete.zip(raking.weights) { |index, weight| @weights[index] = weight }
-      raking
+      complete
     end
 
     # A total alone scales the raked rows only, so it comes before the rows
@@ -95,13 +102,19 @@ module Counterweight
       min_weight, max_weight = raking.weights.minmax
       Summary.new(
         unweighted_total: members.size,
+        raked_total: @raked[name].size,
         weighted_total: @weights.values_at(*members).sum,
         efficiency: Counterweight.weighting_efficiency(raking.weights),
         iterations: raking.iterations,
         min_weight:,
         max_weight:,
-        converged: raking.converged?
+        converged: raking.converged?,
+        fit: fit(name, raking)
       )
+    end
+
+    def fit(name, raking)
+      CategoryFit.all(@rows.values_at(*@raked[name]), @groups[name].targets, raking.weights)
     end
   end
 end
