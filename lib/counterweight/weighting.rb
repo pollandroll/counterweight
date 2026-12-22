@@ -12,8 +12,8 @@ module Counterweight
       @group_targets = group_targets
       @total = total
       @raking_options = raking_options
-      @indices_by_code = {}
-      @members = groups.transform_values { members(it.filter) }
+      selection = Selection.new(rows)
+      @members = groups.transform_values { selection.indices(it.filter) }
     end
 
     def result
@@ -27,20 +27,6 @@ module Counterweight
     end
 
     private
-
-    # The indices of the rows a filter keeps, in row order.
-    def members(filter)
-      return @rows.each_index.select { filter.call(@rows[it]) } if filter.respond_to?(:call)
-
-      (filter || {}).map { |column, codes| matching(column, codes) }.reduce(:&) || @rows.each_index.to_a
-    end
-
-    # Rows are indexed once per filter column, whatever the number of groups.
-    def matching(column, codes)
-      @indices_by_code[column] ||= @rows.each_index.group_by { Raking.normalize(@rows[it][column]) }
-      indices = @indices_by_code[column].values_at(*codes).compact
-      indices.one? ? indices.first : indices.flatten.sort
-    end
 
     # Rakes the rows of a group and writes their weights at their place. A row
     # in several groups ends with the weight of the last one.

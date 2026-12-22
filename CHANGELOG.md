@@ -16,6 +16,8 @@
 - `Rim.from_rows` and `Rim.from_long_rows` derive the targets from reference
   rows or from a table of totals; `Counterweight::Targets` returns them as a
   hash.
+- `Rim#validate` lists what in the rows does not fit a scheme, and
+  `Rim#validate!` raises `ValidationError` on an error.
 
 ## 0.1.0 (2026-12-21)
 
