@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 (2026-12-22)
 
 - **Breaking:** weighting raises `EmptyCategoryError` when a category with a
   target above 0 has no row to rake. Schemes with such a category used to be
