@@ -1,5 +1,3 @@
-require 'json'
-
 RSpec.describe Counterweight::Rim do
   subject(:summary) { scheme.weight(rows).summary }
 

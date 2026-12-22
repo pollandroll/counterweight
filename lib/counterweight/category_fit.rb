@@ -16,16 +16,19 @@ module Counterweight
     # targets: [[column, { code => share in percent }], ...]
     # weights: one per row.
     def self.all(rows, targets, weights)
+      weighted_total = weights.sum
       targets.flat_map do |variable, shares|
-        indices_by_code = rows.each_index.group_by { Raking.normalize(rows[it][variable]) }
-        shares.map { |code, target| of(variable, code, target, indices_by_code.fetch(code, []), weights) }
+        indices_by_code = Raking.indices_by_code(rows, variable)
+
+        shares.map do |code, target|
+          indices = indices_by_code.fetch(code, [])
+          weighted = 100 * weights.values_at(*indices).sum / weighted_total
+          of(variable, code, target, unweighted: 100.0 * indices.size / rows.size, weighted:)
+        end
       end
     end
 
-    # indices: the rows in the category, as places in the weights.
-    def self.of(variable, code, target, indices, weights)
-      unweighted = 100.0 * indices.size / weights.size
-      weighted = 100 * weights.values_at(*indices).sum / weights.sum
+    def self.of(variable, code, target, unweighted:, weighted:)
       new(variable:, code:, target:, unweighted:, weighted:, gap: weighted - target)
     end
   end
