@@ -85,7 +85,7 @@ module Counterweight
     end
 
     def codes(label, codes)
-      "#{label}: #{codes.map(&:inspect).join(', ')}." if codes.any?
+      "#{label}: #{codes.map(&:inspect).join(', ')}." unless codes.empty?
     end
 
     def issue(group, variable, type, details)

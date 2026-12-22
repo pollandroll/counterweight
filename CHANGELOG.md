@@ -15,6 +15,8 @@
   raked, those with an answer for every target variable, so that it agrees
   with the error. A category whose only rows miss another answer is now
   reported; it was not before. Its details read "no row to rake".
+- `validate` no longer misses a category whose code is `false`, with a target
+  but no row or in the rows but without a target.
 - `Summary#fit` reports how far the weighted sample is from the targets: one
   entry per category with a target (`variable`, `code`, `target`,
   `unweighted`, `weighted`, `gap`), among the rows that were raked.

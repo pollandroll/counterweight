@@ -50,6 +50,19 @@ RSpec.describe Counterweight::Rim do
       .to eq([[:age, :missing_in_rows, :error, 'Categories with a target but no row to rake: "old".']])
   end
 
+  context 'when the empty category has false for a code' do
+    let(:gender) { { gender: { 'm' => 50, 'f' => 30, false => 20 } } }
+    let(:age) { { age: { 'young' => 40, 'middle' => 60 } } }
+
+    it 'raises for it' do
+      expect(refused.map(&:last)).to eq([false])
+    end
+
+    it 'has validation report it' do
+      expect(scheme.validate(rows).map(&:details)).to eq(['Categories with a target but no row to rake: false.'])
+    end
+  end
+
   context 'when several categories of several variables are empty' do
     let(:gender) { { gender: { 'm' => 40, 'f' => 40, 'x' => 20 } } }
     let(:age) { { age: { 'young' => 50, 'old' => 30, 80.0 => 20 } } }
