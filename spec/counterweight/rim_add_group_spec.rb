@@ -54,7 +54,7 @@ RSpec.describe Counterweight::Rim, '#add_group' do
       described_class.new.add_group('unknown', targets: age, filter: { gender: code }).weight(rows).weights
     end
 
-    expect(weights).to all(eq([*Array.new(7), 0.5]))
+    expect(weights).to all(eq([*Array.new(7), 1.0]))
   end
 
   it 'matches a missing answer given as NaN' do

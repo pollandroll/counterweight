@@ -276,7 +276,8 @@ Raking can converge and still miss the targets, for three reasons:
 1. **The cap is too low.** Some weights sit at the cap (`max_weight` equals
    it). Raise the cap, or merge small categories.
 2. **A category with a target has no respondent.** Its entry has an
-   `unweighted` share of 0. Merge it with another category.
+   `unweighted` share of 0, and the other categories of its variable take its
+   share. Merge it with another category.
 3. **The targets contradict each other.** For instance `gender` asks for 60%
    of men while a combined `gender_age` variable has male categories adding up
    to 40%. No weight is at the cap and every category has respondents, yet the
@@ -310,8 +311,6 @@ These follow weightipy.
   out of the raking and gets a weight of 1. The two totals of the summary count
   such rows; the other figures do not.
 - A category present in the rows but absent from the targets is never raked.
-- A category with a target but no respondent is skipped, so the weights then
-  add up to less than the number of rows.
 - A target of 0 is treated as a tiny positive count, not as zero.
 - A cap that the targets cannot be met under wins: the weights respect the cap
   and miss the targets.
@@ -319,15 +318,20 @@ These follow weightipy.
   raked rows, and the rows left out of the raking keep their weight of 1 on
   top. With group targets as well, each group is scaled to its share of the
   total, the rows left out of the raking included.
-- The weights so add up to the total when the raked weights add up to the
-  number of rows. They add up to less when a category with a target has no
-  respondent: with `total: 1000`, a category at 30% that nobody is in leaves a
-  weighted total of 700.
 - The cap applies to the raked weights, before any scaling to a total.
 
 ### Differences from weightipy
 
 - The cap is exact by default (see above).
+- A category with a target but no respondent has its target shared among the
+  other categories of its variable, in proportion to theirs: with targets of
+  30, 40 and 30 and nobody in the last category, the first two are raked to
+  30/70 and 40/70. The targets of the variable so still add up to the number
+  of raked rows, and with `total: 1000` the weights add up to 1000. weightipy
+  skips the category and keeps the other targets, so its weights add up to
+  less (700 here), to a total that depends on which variable is raked last.
+  `fit` still compares with the targets as given, and `validate` still reports
+  the category as an error.
 - Filters are hashes or blocks, not pandas query strings.
 - A group without a filter holds every row, also next to filtered groups.
   weightipy then drops the weights of the rows outside the filtered groups.

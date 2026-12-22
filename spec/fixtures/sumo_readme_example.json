@@ -57,18 +57,18 @@
  ],
  "expected": {
   "weights": [
-   0.6,
-   0.8
+   0.8571428571428571,
+   1.1428571428571428
   ],
   "report": {
    "group": {
     "Total: unweighted": 2.0,
-    "Total: weighted": 1.4,
-    "Weighting efficiency": 97.99999999999999,
+    "Total: weighted": 2.0,
+    "Weighting efficiency": 98.00000000000001,
     "Iterations required": 4.0,
-    "Minimum weight factor": 0.6,
-    "Maximum weight factor": 0.8,
-    "Weight factor ratio": 1.3333333333333335
+    "Minimum weight factor": 0.8571428571428571,
+    "Maximum weight factor": 1.1428571428571428,
+    "Weight factor ratio": 1.3333333333333333
    }
   }
  }

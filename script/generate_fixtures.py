@@ -50,6 +50,20 @@ def pairs(targets):
             for target in targets for column, shares in target.items()]
 
 
+def sharing_empty(targets, rows):
+    """`targets` with the share of each category nobody is in handed to the
+    other categories of its variable, in proportion to theirs.
+
+    Counterweight does this itself and weightipy does not, so weightipy is
+    given these targets where the fixture stores the original ones.
+    """
+    def shared(column, shares):
+        filled = {code: share for code, share in shares.items() if any(row.get(column) == code for row in rows)}
+        whole = sum(filled.values())
+        return {code: share / whole * 100 for code, share in filled.items()}
+    return [{column: shared(column, shares) for column, shares in target.items()} for target in targets]
+
+
 def plain(value):
     """numpy scalars as Python's, for JSON."""
     return value.item() if isinstance(value, np.generic) else value
@@ -88,10 +102,12 @@ def write(case, directory=FIXTURES):
     print(f"{case['name']}: {len(case['rows'])} rows, {result}")
 
 
-def run(name, rows, targets=None, groups=None, group_targets=None, report=True, error=None, **rim_params):
+def run(name, rows, targets=None, groups=None, group_targets=None, report=True, error=None, share_empty=False,
+        **rim_params):
     """One group named GROUP with `targets`, or `groups`: [(name, filter, targets), ...].
 
     `error` names the failure weightipy is expected to end in, if any.
+    `share_empty` is for a single group with a category nobody is in: see `sharing_empty`.
     """
     groups = groups or [(GROUP, None, targets)]
     scheme = wp.Rim("scheme", verbose=report, **rim_params)
@@ -106,7 +122,8 @@ def run(name, rows, targets=None, groups=None, group_targets=None, report=True, 
     try:
         with contextlib.redirect_stdout(io.StringIO()):
             for group, where, targets in groups:
-                scheme.add_group(name=group, filter_def=query(where) if where else None, targets=targets)
+                scheme.add_group(name=group, filter_def=query(where) if where else None,
+                                 targets=sharing_empty(targets, rows) if share_empty else targets)
             if group_targets:
                 scheme.group_targets(group_targets)
         case["expected"] = outcome(scheme, rows, report)
@@ -187,11 +204,12 @@ def main():
     run("integer_codes", sample(3, 300, INTEGER_CODES), INTEGER_TARGETS)
 
     # The exact payload shape Sumo receives from poll&roll: string column names,
-    # a code with a target but no respondent, default cap of 4.
+    # a code with a target but no respondent, default cap of 4. Counterweight
+    # shares the target of that code among the others, unlike weightipy.
     run("sumo_readme_example",
         [{"interview_id": 1, "346": 680, "345": 678}, {"interview_id": 2, "346": 681, "345": 679}],
         [{"345": {678: 49.0, 679: 51.0}}, {"346": {680: 30.0, 681: 40.0, 682: 30.0}}],
-        cap=4.0)
+        cap=4.0, share_empty=True)
 
     skewed = sample(4, 400, {"gender": {"male": 90, "female": 10}, "age": {"18-34": 80, "35-49": 15, "50+": 5}})
     for name, params in {"skewed_without_cap": {}, "skewed_cap_4": {"cap": 4.0}, "skewed_cap_2": {"cap": 2.0},
@@ -204,8 +222,9 @@ def main():
     # Missing answers turn an integer column into floats in pandas.
     run("missing_answers_integer_codes", sample(6, 300, INTEGER_CODES, missing=0.1), INTEGER_TARGETS, cap=4.0)
 
+    # Nobody is 50+: Counterweight shares that target among the other ages.
     run("code_without_respondents", sample(7, 300, {"gender": GENDER, "age": {"18-34": 60, "35-49": 40}}),
-        [GENDER_TARGET, AGE_TARGET])
+        [GENDER_TARGET, AGE_TARGET], share_empty=True)
 
     run("code_without_target",
         sample(8, 300, {"gender": {"male": 55, "female": 40, "other": 5}, "age": AGE}),
