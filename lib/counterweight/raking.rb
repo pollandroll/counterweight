@@ -7,6 +7,10 @@ module Counterweight
     # Above this total change in weights on the last pass, raking has stalled
     # rather than converged.
     CONVERGED_BELOW = 0.001
+    # Under this change per row on a pass, the weights have settled: what is
+    # left is the rounding of the sums, which could keep raking going or stop
+    # it at random.
+    SETTLED_BELOW = 1e-14
 
     attr_reader :weights, :iterations
 
@@ -16,9 +20,9 @@ module Counterweight
       @size = rows.size
       @cells = cells(rows, targets)
       @max_iterations = max_iterations
-      @convcrit = convcrit
-      @cap = cap
-      @cap_slack = cap_slack
+      @convcrit = convcrit.to_f
+      @cap = cap.to_f
+      @cap_slack = cap_slack.to_f
     end
 
     def run
@@ -66,12 +70,16 @@ module Counterweight
       @change = 999_999.0
       previous_change = 99_999_999_999.0
       (1..@max_iterations).each do |iteration|
-        return iteration unless @change < (1 - @convcrit) * previous_change
+        return iteration if settled? || @change >= (1 - @convcrit) * previous_change
 
         previous_change = @change
         @change = rake_once
       end
       @max_iterations
+    end
+
+    def settled?
+      @change <= SETTLED_BELOW * @size
     end
 
     # Rakes on every variable in turn, then returns the total change in weights.

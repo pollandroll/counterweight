@@ -189,7 +189,7 @@ empty group and a missing column make weighting raise.
 | `cap:` | `0` | Maximum weight, strictly above 1. `0` means no cap. |
 | `cap_slack:` | `0` | `0` holds every weight to the cap exactly. See below. |
 | `max_iterations:` | `1000` | Upper bound on raking passes. |
-| `convcrit:` | `0.01` | Raking stops once a pass no longer cuts the total change in weights by at least this share. |
+| `convcrit:` | `0.01` | Raking stops once a pass no longer cuts the total change in weights by at least this share, or once the weights have settled. |
 | `total:` | `0` | Weighted total to scale the weights to. `0` leaves them at a mean of 1. |
 
 ### Summary
@@ -292,9 +292,17 @@ These follow weightipy.
 - Sums are Ruby's `Array#sum`, where weightipy goes through numpy's, pandas'
   and Python's, which each round in their own way. The weights differ in their
   last digits only, but raking can stop a few passes earlier or later, so
-  `iterations` is not weightipy's count. Where a cap keeps a weight shrinking
-  towards 0 pass after pass, `min_weight` is a different near-zero number and
-  `weight_ratio`, which divides by it, is not comparable.
+  `iterations` is not weightipy's count.
+- Raking also stops once the weights have settled, when a pass changes them
+  by less than 1e-14 per row. weightipy has no such rule: where the targets
+  keep one weight shrinking towards 0, with or without a cap, the rounding of
+  its sums decides whether it stops after some tens of passes or runs to
+  `max_iterations` and warns that it did not converge. There, `iterations`
+  and `converged?` can differ widely from weightipy's, `min_weight` is a
+  different near-zero number, and `weight_ratio`, which divides by it, is not
+  comparable.
+- Weights are always Floats, whatever the type of the numbers given
+  (`BigDecimal`, `Rational`).
 
 ## Development
 

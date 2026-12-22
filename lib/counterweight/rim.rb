@@ -119,7 +119,7 @@ module Counterweight
       return {} if group_targets.empty?
 
       divisor = group_share_divisor(group_targets)
-      group_targets.transform_values { it / divisor }
+      group_targets.transform_values { it.to_f / divisor }
     end
 
     def named_group(name)
