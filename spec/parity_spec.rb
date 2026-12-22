@@ -1,13 +1,14 @@
 # Every fixture holds an input and what weightipy returned for it
 # (see script/generate_fixtures.py). Numbers are compared within
-# FixtureScheme::TOLERANCE.
+# CloseTo::TOLERANCE.
 RSpec.describe 'Parity with weightipy' do # rubocop:disable RSpec/DescribeClass
   report_readers = {
     'Total: unweighted' => :unweighted_total,
     'Total: weighted' => :weighted_total,
     'Weighting efficiency' => :efficiency,
     'Minimum weight factor' => :min_weight,
-    'Maximum weight factor' => :max_weight
+    'Maximum weight factor' => :max_weight,
+    'Weight factor ratio' => :weight_ratio
   }
   errors = {
     'invalid_targets' => Counterweight::InvalidTargetsError,
@@ -35,27 +36,29 @@ RSpec.describe 'Parity with weightipy' do # rubocop:disable RSpec/DescribeClass
         end
       else
         it 'returns the same weights' do
-          expect(result.weights).to match(FixtureScheme.close_to(expected['weights']))
+          expect(result.weights).to match(close_to(expected['weights']))
         end
       end
 
       if expected['targets']
         it 'derives the same targets from the reference data' do
           expect(FixtureScheme.from_reference(Counterweight::Targets, fixture))
-            .to match(FixtureScheme.close_to(FixtureScheme.targets(expected['targets'])))
+            .to match(close_to(FixtureScheme.targets(expected['targets'])))
         end
       end
 
       expected['report']&.each do |group, figures|
         # Not the number of raking passes: once the weights have settled, the
         # last bits of a sum decide whether one more pass runs. Nor the ratio
-        # of the largest weight to the smallest, which is no steadier where a
-        # cap drives the smallest towards 0.
+        # of the largest weight to the smallest where a cap has driven the
+        # smallest to 0, give or take the tolerance.
+        readers = report_readers
+        readers = readers.except('Weight factor ratio') if figures['Minimum weight factor'] < CloseTo::TOLERANCE
+
         it "returns the same report for the group #{group}" do
           summary = result.report.fetch(group)
-          actual = report_readers.transform_values { summary.public_send(it) }
 
-          expect(actual).to match(FixtureScheme.close_to(figures.slice(*report_readers.keys)))
+          expect(readers.transform_values { summary.public_send(it) }).to match(close_to(figures.slice(*readers.keys)))
         end
       end
     end

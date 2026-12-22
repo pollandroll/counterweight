@@ -19,7 +19,7 @@
 - `Rim#validate` lists what in the rows does not fit a scheme, and
   `Rim#validate!` raises `ValidationError` on an error.
 - Sums are Ruby's own. Weights no longer match weightipy's to the last bit but
-  to 12 significant digits, and the number of raking passes can differ from
+  to within 1e-12, and the number of raking passes can differ from
   its count. `Counterweight::PairwiseSum` is gone.
 
 ## 0.1.0 (2026-12-21)

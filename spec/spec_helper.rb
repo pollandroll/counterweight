@@ -11,10 +11,12 @@ RSpec::Matchers.define_negated_matcher :not_change, :change
 
 require 'json'
 require 'counterweight'
+require_relative 'support/close_to'
 require_relative 'support/fixture_scheme'
 
 RSpec.configure do |config|
   config.disable_monkey_patching!
+  config.include CloseTo
   config.order = :random
   Kernel.srand config.seed
 end

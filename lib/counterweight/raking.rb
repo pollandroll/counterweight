@@ -79,12 +79,11 @@ module Counterweight
       previous = @weights.dup
       @cells.each { |indices, target| rake(indices, target) }
       (@cap_slack.zero? ? cap_exactly : cap_with_slack) if @cap.positive?
-      weights = @weights
-      @size.times.sum { (weights[it] - previous[it]).abs }
+      (0...@size).sum { (@weights[it] - previous[it]).abs }
     end
 
     def rake(indices, target)
-      multiplier = target / indices.sum { @weights[it] }
+      multiplier = target / @weights.values_at(*indices).sum
       indices.each { @weights[it] *= multiplier }
     end
 

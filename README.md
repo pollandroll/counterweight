@@ -7,8 +7,8 @@ population shares on several variables at once, such as gender, age and region.
 
 It is a Ruby port of [weightipy](https://github.com/kaitumisuuringute-keskus/Weightipy)
 0.4.2 and is checked against it: on every reference case, in its
-weightipy-compatible mode, the weights agree with weightipy's to 12
-significant digits.
+weightipy-compatible mode, the weights are within 1e-12 of weightipy's
+(relative to the weight, for weights above 1).
 
 > **Status: early.** Everything weightipy offers to weight a survey is ported:
 > raking, the weight cap, filtered groups, group targets, the weighted total,
@@ -293,7 +293,8 @@ These follow weightipy.
   and Python's, which each round in their own way. The weights differ in their
   last digits only, but raking can stop a few passes earlier or later, so
   `iterations` is not weightipy's count. Where a cap keeps a weight shrinking
-  towards 0 pass after pass, `min_weight` and `weight_ratio` move with it.
+  towards 0 pass after pass, `min_weight` is a different near-zero number and
+  `weight_ratio`, which divides by it, is not comparable.
 
 ## Development
 

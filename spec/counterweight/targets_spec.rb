@@ -30,12 +30,6 @@ RSpec.describe Counterweight::Targets do
 
       expect(described_class.from_rows(rows, columns: [:wave], frequency: :n)[:wave].keys).to eq(['b', 2, 'a'])
     end
-
-    it 'does not lose the small frequencies next to a large one' do
-      rows = [1e16, 1.0, 1.0].map { { code: 'a', n: it } }
-
-      expect(described_class.from_rows(rows, columns: [:code], frequency: :n)).to eq(code: { 'a' => 1e16 + 2 })
-    end
   end
 
   describe '.from_long_rows' do

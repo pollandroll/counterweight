@@ -26,7 +26,7 @@ module Counterweight
       distributions = ->(subset) { columns.to_h { [it, sums_by_code(subset, it, frequency)] } }
       return distributions.call(rows) unless segment_by
 
-      segmented(rows, segment_by) { |subset| [total(subset.map { it[frequency] }), distributions.call(subset)] }
+      segmented(rows, segment_by) { |subset| [total(subset, frequency), distributions.call(subset)] }
     end
 
     # Targets from a table of totals, one row per category of a variable.
@@ -40,7 +40,7 @@ module Counterweight
 
       segmented(rows, segment_by) do |subset|
         by_variable = subset.group_by { it[variable] }
-        [total(by_variable.each_value.first.map { it[value] }), distributions.call(by_variable)]
+        [total(by_variable.each_value.first, value), distributions.call(by_variable)]
       end
     end
 
@@ -66,7 +66,7 @@ module Counterweight
     # { code => sum of the frequencies of its rows }, codes in order. Rows
     # without a code or a frequency are left out, as pandas leaves them.
     def sums_by_code(rows, column, frequency)
-      by_code(rows, column).transform_values { |group| total(group.map { it[frequency] }) }
+      by_code(rows, column).transform_values { total(it, frequency) }
     end
 
     # { code => its rows }, codes in order, without the rows that have none.
@@ -79,28 +79,26 @@ module Counterweight
     end
 
     # The sum of a column, without its missing values.
-    def total(values)
-      values.reject { missing?(it) }.sum
-    end
-
-    def missing?(value)
-      Raking.normalize(value).nil?
+    def total(rows, column)
+      rows.sum { Raking.normalize(it[column]).nil? ? 0 : it[column] }
     end
 
     def percentages(distributions)
-      distributions.to_h do |column, shares|
-        sum = shares.values.sum
-        raise InvalidTargetsError, %(The targets for the variable "#{column}" add up to zero.) if sum.zero?
-
-        [column, shares.transform_values { it.fdiv(sum) * 100 }]
+      distributions.to_h do |column, counts|
+        [column, shares(counts, InvalidTargetsError, %(The targets for the variable "#{column}" add up to zero.))]
       end
     end
 
     def segment_shares(sizes)
-      sum = sizes.values.sum
-      raise InvalidGroupTargetsError, 'The segment targets add up to zero.' if sum.zero?
+      shares(sizes, InvalidGroupTargetsError, 'The segment targets add up to zero.')
+    end
 
-      sizes.transform_values { it.fdiv(sum) * 100 }
+    # Counts or shares as percentages of their sum.
+    def shares(counts, error, message)
+      sum = counts.values.sum
+      raise error, message if sum.zero?
+
+      counts.transform_values { it.fdiv(sum) * 100 }
     end
 
     # A segment named "1" holds the rows coded "1" and those coded 1, and a
@@ -110,7 +108,7 @@ module Counterweight
       [segment, name, name.to_sym, Float(name, exception: false)].compact
     end
 
-    private_class_method :segmented, :sums_by_code, :by_code, :total, :missing?, :percentages, :segment_shares,
+    private_class_method :segmented, :sums_by_code, :by_code, :total, :percentages, :segment_shares, :shares,
                          :segment_codes
   end
 end

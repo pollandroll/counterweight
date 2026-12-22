@@ -12,7 +12,7 @@ require_relative 'counterweight/rim'
 # RIM weighting (iterative raking) for survey data. A port of weightipy.
 module Counterweight
   # The cap tolerance weightipy applies, after the R package anesrake. Pass it
-  # as cap_slack to reproduce weightipy's weights exactly.
+  # as cap_slack to cap as weightipy does.
   WEIGHTIPY_CAP_SLACK = 0.0001
 
   # weights: one per input row, in the same order; nil for a row in no group.
