@@ -20,9 +20,9 @@ module Counterweight
     end
 
     # The largest distance between a category and its target, in percentage
-    # points.
+    # points: 0 for a group without targets, which has none to miss.
     def max_gap
-      fit.map { it.gap.abs }.max
+      fit.map { it.gap.abs }.max || 0.0
     end
 
     # Whether every category is within that many percentage points of its

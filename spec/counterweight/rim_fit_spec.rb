@@ -133,6 +133,14 @@ RSpec.describe Counterweight::Rim do
     end
   end
 
+  context 'when a group has no targets' do
+    let(:targets) { {} }
+
+    it 'has nothing to miss, so is on target' do
+      expect(summary).to have_attributes(fit: [], max_gap: 0.0).and be_on_target(within: 0)
+    end
+  end
+
   context 'with groups and a total' do
     subject(:report) { scheme.weight(rows).report }
 
