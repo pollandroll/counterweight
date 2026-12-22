@@ -7,7 +7,8 @@ population shares on several variables at once, such as gender, age and region.
 
 It is a Ruby port of [weightipy](https://github.com/kaitumisuuringute-keskus/Weightipy)
 0.4.2 and is checked against it: on every reference case, in its
-weightipy-compatible mode, the weights are identical to the last bit.
+weightipy-compatible mode, the weights are within 1e-12 of weightipy's
+(relative to the weight, for weights above 1).
 
 > **Status: early.** Everything weightipy offers to weight a survey is ported:
 > raking, the weight cap, filtered groups, group targets, the weighted total,
@@ -188,7 +189,7 @@ empty group and a missing column make weighting raise.
 | `cap:` | `0` | Maximum weight, strictly above 1. `0` means no cap. |
 | `cap_slack:` | `0` | `0` holds every weight to the cap exactly. See below. |
 | `max_iterations:` | `1000` | Upper bound on raking passes. |
-| `convcrit:` | `0.01` | Raking stops once a pass no longer cuts the total change in weights by at least this share. |
+| `convcrit:` | `0.01` | Raking stops once a pass no longer cuts the total change in weights by at least this share, or once the weights have settled. |
 | `total:` | `0` | Weighted total to scale the weights to. `0` leaves them at a mean of 1. |
 
 ### Summary
@@ -217,7 +218,7 @@ other rows, in proportion to their weights, so the weighted total is unchanged.
 weightipy caps differently: it clamps, rescales every weight to a mean of 1 and
 repeats, which approaches the cap without reaching it, so it stops within
 0.0001 of it. With `cap: 4` its largest weight can be 4.0001. To reproduce
-weightipy's weights exactly, ask for the same slack:
+weightipy's weights, ask for the same slack:
 
 ```ruby
 Counterweight::Rim.new(cap: 4, cap_slack: Counterweight::WEIGHTIPY_CAP_SLACK)
@@ -288,11 +289,20 @@ These follow weightipy.
   category and `1` and `'1'` are not. weightipy compares them as strings.
 - `validate!` raises `ValidationError`, and `validate` returns issues as
   objects. weightipy raises `ValueError` and returns a pandas dataframe.
-- With targets derived by `Targets.from_rows` or `.from_long_rows` and then
-  passed to `Rim.from_h`, the weights of a segmented scheme can differ from
-  weightipy's in the last bit: it adds up the segment sizes in another way
-  when they come straight from pandas. `Rim.from_rows` and `.from_long_rows`
-  add them up as it does.
+- Sums are Ruby's `Array#sum`, where weightipy goes through numpy's, pandas'
+  and Python's, which each round in their own way. The weights differ in their
+  last digits only, but raking can stop a few passes earlier or later, so
+  `iterations` is not weightipy's count.
+- Raking also stops once the weights have settled, when a pass changes them
+  by less than 1e-14 per row. weightipy has no such rule: where the targets
+  keep one weight shrinking towards 0, with or without a cap, the rounding of
+  its sums decides whether it stops after some tens of passes or runs to
+  `max_iterations` and warns that it did not converge. There, `iterations`
+  and `converged?` can differ widely from weightipy's, `min_weight` is a
+  different near-zero number, and `weight_ratio`, which divides by it, is not
+  comparable.
+- Weights are always Floats, whatever the type of the numbers given
+  (`BigDecimal`, `Rational`).
 
 ## Development
 

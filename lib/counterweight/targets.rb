@@ -10,8 +10,7 @@ module Counterweight
   #     segments: { segment => { column => { code => count or share } } } }
   #
   # This module derives such a hash from reference data, and Rim.from_h turns
-  # one into a scheme. Port of weightipy's scheme module. Each sum is taken as
-  # pandas or Python takes it, to round as they do.
+  # one into a scheme. Port of weightipy's scheme module.
   module Targets
     # The name weightipy gives the only group of a scheme without segments.
     GLOBAL_GROUP = 'global_group'.freeze
@@ -27,7 +26,7 @@ module Counterweight
       distributions = ->(subset) { columns.to_h { [it, sums_by_code(subset, it, frequency)] } }
       return distributions.call(rows) unless segment_by
 
-      segmented(rows, segment_by) { |subset| [total(subset.map { it[frequency] }), distributions.call(subset)] }
+      segmented(rows, segment_by) { |subset| [total(subset, frequency), distributions.call(subset)] }
     end
 
     # Targets from a table of totals, one row per category of a variable.
@@ -41,23 +40,20 @@ module Counterweight
 
       segmented(rows, segment_by) do |subset|
         by_variable = subset.group_by { it[variable] }
-        [total(by_variable.each_value.first.map { it[value] }), distributions.call(by_variable)]
+        [total(by_variable.each_value.first, value), distributions.call(by_variable)]
       end
     end
 
     # Sets the groups of a scheme from a targets hash. Counts and shares are
     # both brought to percentages.
-    # derived: whether the hash comes straight from from_rows or
-    # from_long_rows. weightipy then adds up the sizes of the segments as
-    # numpy does, left to right, where Python's sum compensates.
-    def apply(scheme, targets, derived: false)
+    def apply(scheme, targets)
       segment_by, sizes, segments = %i[segment_by segment_targets segments].map { targets[it] || targets[it.to_s] }
       return scheme.set_targets(percentages(targets), group_name: GLOBAL_GROUP) unless segment_by && segments
 
       segments.each do |segment, distributions|
         scheme.add_group(segment, filter: { segment_by => segment_codes(segment) }, targets: percentages(distributions))
       end
-      scheme.tap { it.group_targets = segment_shares(sizes || {}, derived) }
+      scheme.tap { it.group_targets = segment_shares(sizes || {}) }
     end
 
     # One entry per value of the column, in order, as { segment_targets:, segments: }.
@@ -70,7 +66,7 @@ module Counterweight
     # { code => sum of the frequencies of its rows }, codes in order. Rows
     # without a code or a frequency are left out, as pandas leaves them.
     def sums_by_code(rows, column, frequency)
-      by_code(rows, column).transform_values { |group| kahan_sum(group.map { it[frequency] }.reject { missing?(it) }) }
+      by_code(rows, column).transform_values { total(it, frequency) }
     end
 
     # { code => its rows }, codes in order, without the rows that have none.
@@ -82,66 +78,27 @@ module Counterweight
       groups
     end
 
-    # The sum of a pandas group: compensated, unlike numpy's.
-    def kahan_sum(values)
-      return values.sum if values.all?(Integer)
-
-      sum = compensation = 0.0
-      values.each do |value|
-        corrected = value - compensation
-        raised = sum + corrected
-        compensation = (raised - sum) - corrected
-        sum = raised
-      end
-      sum
-    end
-
-    # The sum of a pandas column: numpy's, with a missing value counted as 0.
-    def total(values)
-      values = values.map { missing?(it) ? 0 : it }
-      values.all?(Integer) ? values.sum : PairwiseSum.sum(values.map(&:to_f))
-    end
-
-    def missing?(value)
-      Raking.normalize(value).nil?
+    # The sum of a column, without its missing values.
+    def total(rows, column)
+      rows.sum { Raking.normalize(it[column]).nil? ? 0 : it[column] }
     end
 
     def percentages(distributions)
-      distributions.to_h do |column, shares|
-        sum = python_sum(shares.values)
-        raise InvalidTargetsError, %(The targets for the variable "#{column}" add up to zero.) if sum.zero?
-
-        [column, shares.transform_values { it.fdiv(sum) * 100 }]
+      distributions.to_h do |column, counts|
+        [column, shares(counts, InvalidTargetsError, %(The targets for the variable "#{column}" add up to zero.))]
       end
     end
 
-    def segment_shares(sizes, derived)
-      sum = derived ? sizes.values.inject(0, :+) : python_sum(sizes.values) # rubocop:disable Performance/Sum
-      raise InvalidGroupTargetsError, 'The segment targets add up to zero.' if sum.zero?
-
-      sizes.transform_values { it.fdiv(sum) * 100 }
+    def segment_shares(sizes)
+      shares(sizes, InvalidGroupTargetsError, 'The segment targets add up to zero.')
     end
 
-    # Python's sum. Whole numbers add up exactly and the first float joins
-    # them plainly. From then on a float is added with compensation, as
-    # Array#sum adds it, and a whole number without.
-    def python_sum(values)
-      integers = values.take_while { it.is_a?(Integer) }
-      first, *others = values.drop(integers.size)
-      return integers.sum unless first
+    # Counts or shares as percentages of their sum.
+    def shares(counts, error, message)
+      sum = counts.values.sum
+      raise error, message if sum.zero?
 
-      compensation = 0.0
-      sum = others.inject(integers.sum + first) do |sum, value|
-        raised = sum + value
-        compensation += lost(sum, value, raised) unless value.is_a?(Integer)
-        raised
-      end
-      sum + compensation
-    end
-
-    # What adding value to sum rounded off.
-    def lost(sum, value, raised)
-      sum.abs >= value.abs ? (sum - raised) + value : (value - raised) + sum
+      counts.transform_values { it.fdiv(sum) * 100 }
     end
 
     # A segment named "1" holds the rows coded "1" and those coded 1, and a
@@ -151,7 +108,7 @@ module Counterweight
       [segment, name, name.to_sym, Float(name, exception: false)].compact
     end
 
-    private_class_method :segmented, :sums_by_code, :by_code, :kahan_sum, :total, :missing?, :percentages,
-                         :segment_shares, :python_sum, :lost, :segment_codes
+    private_class_method :segmented, :sums_by_code, :by_code, :total, :percentages, :segment_shares, :shares,
+                         :segment_codes
   end
 end

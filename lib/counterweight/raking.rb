@@ -1,13 +1,16 @@
 module Counterweight
   # The raking loop itself, on rows that all have a value for every target
-  # variable. Port of weightipy's Rake class. Sums inside the loop go through
-  # PairwiseSum to round as numpy does.
+  # variable. Port of weightipy's Rake class.
   class Raking
     # Stands in for a target of zero, which would otherwise wipe a category out.
     ZERO_TARGET = 0.00000001
     # Above this total change in weights on the last pass, raking has stalled
     # rather than converged.
     CONVERGED_BELOW = 0.001
+    # Under this change per row on a pass, the weights have settled: what is
+    # left is the rounding of the sums, which could keep raking going or stop
+    # it at random.
+    SETTLED_BELOW = 1e-14
 
     attr_reader :weights, :iterations
 
@@ -17,9 +20,9 @@ module Counterweight
       @size = rows.size
       @cells = cells(rows, targets)
       @max_iterations = max_iterations
-      @convcrit = convcrit
-      @cap = cap
-      @cap_slack = cap_slack
+      @convcrit = convcrit.to_f
+      @cap = cap.to_f
+      @cap_slack = cap_slack.to_f
     end
 
     def run
@@ -67,7 +70,7 @@ module Counterweight
       @change = 999_999.0
       previous_change = 99_999_999_999.0
       (1..@max_iterations).each do |iteration|
-        return iteration unless @change < (1 - @convcrit) * previous_change
+        return iteration if settled? || @change >= (1 - @convcrit) * previous_change
 
         previous_change = @change
         @change = rake_once
@@ -75,17 +78,20 @@ module Counterweight
       @max_iterations
     end
 
+    def settled?
+      @change <= SETTLED_BELOW * @size
+    end
+
     # Rakes on every variable in turn, then returns the total change in weights.
     def rake_once
       previous = @weights.dup
       @cells.each { |indices, target| rake(indices, target) }
       (@cap_slack.zero? ? cap_exactly : cap_with_slack) if @cap.positive?
-      weights = @weights
-      PairwiseSum.sum(Array.new(@size) { (weights[it] - previous[it]).abs })
+      (0...@size).sum { (@weights[it] - previous[it]).abs }
     end
 
     def rake(indices, target)
-      multiplier = target / PairwiseSum.sum(@weights.values_at(*indices))
+      multiplier = target / @weights.values_at(*indices).sum
       indices.each { @weights[it] *= multiplier }
     end
 
@@ -120,7 +126,7 @@ module Counterweight
       limit = @cap + @cap_slack
       while @weights.max > limit
         @weights.map! { [it, limit].min }
-        mean = PairwiseSum.sum(@weights) / @size
+        mean = @weights.sum / @size
         @weights.map! { it / mean }
       end
     end

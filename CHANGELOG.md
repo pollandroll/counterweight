@@ -18,6 +18,12 @@
   hash.
 - `Rim#validate` lists what in the rows does not fit a scheme, and
   `Rim#validate!` raises `ValidationError` on an error.
+- Sums are Ruby's own. Weights no longer match weightipy's to the last bit but
+  to within 1e-12, and the number of raking passes can differ from
+  its count. `Counterweight::PairwiseSum` is gone.
+- Raking also stops once the weights have settled (a change under 1e-14 per
+  row on a pass), so that rounding no longer decides whether a scheme with a
+  weight shrinking towards 0 converges.
 
 ## 0.1.0 (2026-12-21)
 

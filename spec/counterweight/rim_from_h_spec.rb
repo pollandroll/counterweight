@@ -16,12 +16,6 @@ RSpec.describe Counterweight::Rim, '.from_h' do
     expect([scheme.name, scheme.cap, scheme.total]).to eq(['wave 1', 3, 500])
   end
 
-  it 'adds up whole numbers and floats as Python does' do
-    scheme = described_class.from_h({ gender: { 'm' => 4821, 'f' => 5179.37, 'x' => 12.81, 'y' => 7 } })
-
-    expect(scheme.groups['global_group'].targets.dig(0, 1, 'm')).to eq(4821 / 10_020.179999999998 * 100)
-  end
-
   it 'refuses targets that add up to zero' do
     expect { described_class.from_h({ gender: { 'm' => 0, 'f' => 0 } }) }
       .to raise_error(Counterweight::InvalidTargetsError, /"gender" add up to zero/)
