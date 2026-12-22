@@ -22,7 +22,10 @@ module Counterweight
       rakings = @groups.transform_values { rake(it) }
       fill_and_scale
 
-      Result.new(weights: @weights, report: rakings.to_h { |name, raking| [name, summary(name, raking)] })
+      report = rakings.to_h { |name, raking| [name, summary(name, raking)] }
+      # A copy, so that sorting or filtering the caller's array afterwards
+      # cannot shift the rows away from their weights.
+      Result.new(weights: @weights, report:, rows: @rows.dup)
     end
 
     private

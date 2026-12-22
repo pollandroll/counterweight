@@ -9,4 +9,70 @@ RSpec.describe Counterweight::Result do
     result = described_class.new(weights: [], report: { 'a' => summary, 'b' => summary })
     expect { result.summary }.to raise_error(Counterweight::Error, /several groups/)
   end
+
+  describe '#weights_by' do
+    let(:rows) do
+      [
+        { interview_id: 501, gender: 'male' },
+        { interview_id: 502, gender: 'female' },
+        { interview_id: 503, gender: 'male' },
+        { interview_id: 504, gender: 'female' }
+      ]
+    end
+    let(:scheme) { Counterweight::Rim.new.set_targets({ gender: { 'male' => 40, 'female' => 60 } }) }
+
+    it 'keys each weight by the value of the column on its row' do
+      result = scheme.weight(rows)
+
+      expect(result.weights_by(:interview_id)).to eq([501, 502, 503, 504].zip(result.weights).to_h)
+    end
+
+    it 'follows the keys of the rows, strings included' do
+      result = scheme.weight(rows.map { { 'id' => it[:interview_id].to_s, gender: it[:gender] } })
+
+      expect(result.weights_by('id').keys).to eq(%w[501 502 503 504])
+    end
+
+    it 'keeps the rows as they were weighted when the array given changes afterwards' do
+      result = scheme.weight(rows)
+      rows.reverse!
+
+      expect(result.weights_by(:interview_id)).to eq([501, 502, 503, 504].zip(result.weights).to_h)
+    end
+
+    it 'keeps a row in no group, with a weight of nil' do
+      grouped = Counterweight::Rim.new
+      grouped.add_group('men', filter: { gender: 'male' }, targets: { gender: { 'male' => 100 } })
+
+      expect(grouped.weight(rows).weights_by(:interview_id)).to eq({ 501 => 1.0, 502 => nil, 503 => 1.0, 504 => nil })
+    end
+
+    it 'leaves the weights as an array' do
+      expect(scheme.weight(rows).weights).to eq([0.8, 1.2, 0.8, 1.2])
+    end
+
+    it 'refuses a column that a row has no value for' do
+      result = scheme.weight(rows + [{ gender: 'male' }])
+
+      expect { result.weights_by(:interview_id) }
+        .to raise_error(Counterweight::InvalidColumnError, 'The row at index 4 has no value for "interview_id".')
+    end
+
+    it 'refuses a column that is absent from the rows' do
+      expect { scheme.weight(rows).weights_by(:id) }.to raise_error(Counterweight::InvalidColumnError, /index 0/)
+    end
+
+    it 'refuses a value held by several rows' do
+      result = scheme.weight(rows + [{ interview_id: 502, gender: 'male' }])
+
+      expect { result.weights_by(:interview_id) }
+        .to raise_error(Counterweight::InvalidColumnError, 'Several rows hold 502 for "interview_id".')
+    end
+
+    it 'needs the rows, which a result built by hand may lack' do
+      result = described_class.new(weights: [1.0], report: {})
+
+      expect { result.weights_by(:id) }.to raise_error(Counterweight::Error, /does not hold the rows/)
+    end
+  end
 end
