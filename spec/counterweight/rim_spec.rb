@@ -63,6 +63,31 @@ RSpec.describe Counterweight::Rim do
     end
   end
 
+  context 'when a code is a float that is not whole' do
+    let(:targets) { { score: { 1.5 => 50, 2.5 => 50 } } }
+    let(:rows) { [{ score: 1.5 }, { score: 1.5 }, { score: 1.5 }, { score: 2.5 }] }
+
+    it 'is matched as it is' do
+      expect(result.weights).to eq([2.0 / 3, 2.0 / 3, 2.0 / 3, 2.0])
+    end
+  end
+
+  context 'with a cap that no weight reaches' do
+    let(:cap) { 5 }
+
+    it 'changes nothing' do
+      expect(result.weights).to eq([2.0 / 3, 2.0 / 3, 2.0 / 3, 2.0])
+    end
+  end
+
+  context 'when no row has an answer for every target variable' do
+    let(:rows) { [{ gender: nil }, { gender: Float::NAN }] }
+
+    it 'raises without naming the default group' do
+      expect { result }.to raise_error(Counterweight::NoCompleteRowsError, /every target variable\.\z/)
+    end
+  end
+
   context 'with a cap' do
     let(:cap) { 1.5 }
     let(:targets) { [{ gender: { 'm' => 50, 'f' => 50 } }, { age: { 1 => 50, 2 => 50 } }] }

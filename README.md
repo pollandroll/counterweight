@@ -170,6 +170,9 @@ bundle exec rake        # specs and RuboCop
 bundle exec rake fixtures   # regenerate the reference cases (needs uv)
 ```
 
+The specs measure line and branch coverage with SimpleCov; CI fails under 100%.
+The report is written to `coverage/index.html`.
+
 The reference cases in `spec/fixtures` are produced by
 `script/generate_fixtures.py`, which runs weightipy on synthetic, seeded data.
 
