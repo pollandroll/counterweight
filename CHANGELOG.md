@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 (2026-12-22)
 
 - Groups: `Rim#add_group` gives a set of rows its own targets, selected by a
   filter (a hash of column => code(s), or a block). Rows in no group get a
@@ -8,7 +8,6 @@
 - `Rim#group_targets=` scales the groups to shares of the weighted total.
 - `Counterweight.weighting_efficiency` leaves out rows without a weight.
 - `Rim#groups` replaces the `group_name` and `targets` readers.
-- Targets that do not add up to 100 now raise when they are set.
 - Line and branch coverage are measured with SimpleCov and held at 100% in CI.
 - `total:` scales the weights to a weighted total.
 - `Rim.from_h` builds a scheme from a hash of targets, plain or segmented,
@@ -24,6 +23,8 @@
 - Raking also stops once the weights have settled (a change under 1e-14 per
   row on a pass), so that rounding no longer decides whether a scheme with a
   weight shrinking towards 0 converges.
+- Weights are always Floats, whatever the type of the numbers given
+  (`BigDecimal`, `Rational`).
 
 ## 0.1.0 (2026-12-21)
 
