@@ -50,6 +50,44 @@ def pairs(targets):
             for target in targets for column, shares in target.items()]
 
 
+def plain(value):
+    """numpy scalars as Python's, for JSON."""
+    return value.item() if isinstance(value, np.generic) else value
+
+
+def scheme_pairs(scheme):
+    """A scheme dict with its mappings as lists of pairs, like `pairs`."""
+    def simple(distributions):
+        return [[column, [[plain(code), plain(value)] for code, value in shares.items()]]
+                for column, shares in distributions.items()]
+    if "segment_by" not in scheme:
+        return {"distributions": simple(scheme)}
+    return {"segment_by": scheme["segment_by"],
+            "segment_targets": [[segment, plain(size)] for segment, size in scheme["segment_targets"].items()],
+            "segments": [[segment, simple(distributions)] for segment, distributions in scheme["segments"].items()]}
+
+
+def outcome(scheme, rows, report=True):
+    """What weightipy returns for the rows: the weights, and the report if asked."""
+    with contextlib.redirect_stdout(io.StringIO()):
+        weighted = wp.weight_dataframe(df=pd.DataFrame(rows), scheme=scheme, weight_column="weight")
+        summaries = scheme.report() if report else {}
+    # A row outside every group has no weight (NaN in weightipy).
+    expected = {"weights": [None if pd.isna(w) else float(w) for w in weighted["weight"]]}
+    if report:
+        expected["report"] = {
+            group: {label: float(value) for label, value in entry["summary"].to_dict().items()}
+            for group, entry in summaries.items()}
+    return expected
+
+
+def write(case, directory=FIXTURES):
+    directory.mkdir(parents=True, exist_ok=True)
+    (directory / f"{case['name']}.json").write_text(json.dumps(case, indent=1) + "\n")
+    result = "error" if "error" in case["expected"] else "ok"
+    print(f"{case['name']}: {len(case['rows'])} rows, {result}")
+
+
 def run(name, rows, targets=None, groups=None, group_targets=None, report=True, error=None, **rim_params):
     """One group named GROUP with `targets`, or `groups`: [(name, filter, targets), ...].
 
@@ -71,14 +109,7 @@ def run(name, rows, targets=None, groups=None, group_targets=None, report=True, 
                 scheme.add_group(name=group, filter_def=query(where) if where else None, targets=targets)
             if group_targets:
                 scheme.group_targets(group_targets)
-            weighted = wp.weight_dataframe(df=pd.DataFrame(rows), scheme=scheme, weight_column="weight")
-            summaries = scheme.report() if report else {}
-        # A row outside every group has no weight (NaN in weightipy).
-        case["expected"] = {"weights": [None if pd.isna(w) else float(w) for w in weighted["weight"]]}
-        if report:
-            case["expected"]["report"] = {
-                group: {label: float(value) for label, value in entry["summary"].to_dict().items()}
-                for group, entry in summaries.items()}
+        case["expected"] = outcome(scheme, rows, report)
         if error:
             raise AssertionError(f"{name}: weightipy was expected to fail ({error})")
     except AssertionError:
@@ -87,11 +118,28 @@ def run(name, rows, targets=None, groups=None, group_targets=None, report=True, 
         if not error:
             raise
         case["expected"] = {"error": error, "message": f"{type(failure).__name__}: {failure}"}
+    write(case)
 
-    path = FIXTURES / f"{name}.json"
-    path.write_text(json.dumps(case, indent=1) + "\n")
-    outcome = "error" if "error" in case["expected"] else "ok"
-    print(f"{name}: {len(rows)} rows, {outcome}")
+
+def run_scheme(name, rows, scheme=None, reference=None, **rim_params):
+    """A scheme built by weightipy from a scheme dict, or from `reference`.
+
+    reference: {"rows": [...], "args": {...}}, the arguments of scheme_dict_from_df
+    or of scheme_dict_from_long_df. The dict weightipy derives is then stored too.
+    """
+    case = {"name": name, "weightipy_version": wp.__version__, "rim_params": rim_params}
+    if reference:
+        builder = wp.scheme_dict_from_long_df if "col_variable" in reference["args"] else wp.scheme_dict_from_df
+        scheme = builder(pd.DataFrame(reference["rows"]), **reference["args"])
+        case["reference"] = reference
+    else:
+        case["scheme"] = scheme_pairs(scheme)
+    case["rows"] = rows
+    rim = wp.scheme_from_dict(scheme, name="scheme", rim_params={"verbose": True, **rim_params})
+    case["expected"] = outcome(rim, rows)
+    if reference:
+        case["expected"]["targets"] = scheme_pairs(scheme)
+    write(case)
 
 
 GENDER = {"male": 60, "female": 40}
@@ -187,6 +235,7 @@ def main():
 
     group_cases()
     total_cases()
+    scheme_cases()
 
 
 def group_cases():
@@ -252,6 +301,73 @@ def total_cases():
         group_targets={"men": 49.0, "women": 51.0}, total=2000)
     run("total_group_targets_missing_answers", sample(33, 400, PEOPLE, missing=0.05), groups=BY_GENDER,
         group_targets={"men": 49.0, "women": 51.0}, cap=3.0, total=2000)
+
+
+def reference_sample(seed, size, variables, missing=0.0):
+    """Reference rows that each count for `n` people; a few have no count."""
+    rng = random.Random(seed)
+    rows = sample(seed, size, variables, missing)
+    for row in rows:
+        if rng.random() >= missing / 2:
+            row["n"] = round(rng.uniform(0.2, 3), 3)
+    return rows
+
+
+def scheme_cases():
+    survey = sample(40, 400, PEOPLE)
+    counts = {"gender": {"male": 4821, "female": 5179}, "age": {"18-34": 3, "35-49": 4, "50+": 3}}
+    fractions = {"gender": {"male": 0.481, "female": 0.519}, "age": {"18-34": 0.293, "35-49": 0.377, "50+": 0.33}}
+
+    run_scheme("scheme_from_counts", survey, counts, cap=4.0)
+    run_scheme("scheme_from_fractions", survey, fractions)
+    run_scheme("scheme_with_total", survey, counts, total=1500)
+
+    # Python's sum compensates for floats, but not for the whole numbers among them.
+    mixed = {"gender": {"male": 4821, "female": 5179.37, "other": 12.81}, "age": {"18-34": 2, "35-49": 3.5, "50+": 3}}
+    run_scheme("scheme_from_whole_numbers_and_floats", survey, mixed)
+
+    regions = {"segment_by": "region",
+               "segment_targets": {"north": 1210, "south": 3405.5, "east": 2790, "west": 2594.5},
+               "segments": {"north": counts, "south": fractions, "east": counts,
+                            "west": {"gender": {"male": 1, "female": 1}}}}
+    run_scheme("scheme_segmented", survey, regions)
+    run_scheme("scheme_segmented_with_total", survey, regions, cap=3.0, total=10000)
+
+    # A segment named "1" holds the rows coded 1, and those coded "1".
+    waves = sample(41, 400, {"wave": {1: 40, 2: 30, "3": 30}, **INTEGER_CODES})
+    by_question = {"q1": {1: 1, 2: 1}, "q2": {10: 33, 20: 33, 30: 34}}
+    run_scheme("scheme_segmented_numeric_names", waves,
+               {"segment_by": "wave", "segment_targets": {"1": 2, "2": 1, "3": 1},
+                "segments": {"1": by_question, "2": by_question, "3": by_question}})
+
+    census = reference_sample(42, 3000, PEOPLE, missing=0.04)
+    run_scheme("scheme_from_reference_rows", survey,
+               reference={"rows": census, "args": {"cols_weighting": ["gender", "age"], "col_freq": "n"}}, cap=4.0)
+    run_scheme("scheme_from_reference_rows_segmented", survey,
+               reference={"rows": census,
+                          "args": {"cols_weighting": ["gender", "age"], "col_freq": "n", "col_filter": "region"}})
+
+    # Whole counts and integer codes.
+    panel = [{**row, "n": 1 + row["id"] % 3} for row in sample(43, 1000, {"wave": {1: 60, 2: 40}, **INTEGER_CODES})]
+    numbered = sample(44, 400, {"wave": {1: 50, 2: 50}, **INTEGER_CODES})
+    run_scheme("scheme_from_reference_counts", numbered,
+               reference={"rows": panel, "args": {"cols_weighting": ["q1", "q2"], "col_freq": "n"}})
+    run_scheme("scheme_from_reference_counts_segmented", numbered,
+               reference={"rows": panel,
+                          "args": {"cols_weighting": ["q1", "q2"], "col_freq": "n", "col_filter": "wave"}})
+
+    def table(region, seed):
+        rng = random.Random(seed)
+        return [{"region": region, "variable": variable, "category": code, "value": round(rng.uniform(100, 900), 2)}
+                for variable, codes in {"age": AGE, "gender": GENDER}.items() for code in codes]
+
+    long_args = {"col_variable": "variable", "col_category": "category", "col_value": "value"}
+    run_scheme("scheme_from_long_table", survey, reference={"rows": table("all", 45), "args": long_args})
+    run_scheme("scheme_from_long_table_segmented", survey,
+               reference={"rows": [row for seed, region in enumerate(["west", "north", "east", "south"])
+                                   for row in table(region, 46 + seed)],
+                          "args": {**long_args, "col_filter": "region"}})
+
 
 
 if __name__ == "__main__":

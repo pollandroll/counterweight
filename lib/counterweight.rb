@@ -5,6 +5,7 @@ require_relative 'counterweight/summary'
 require_relative 'counterweight/raking'
 require_relative 'counterweight/group'
 require_relative 'counterweight/weighting'
+require_relative 'counterweight/targets'
 require_relative 'counterweight/rim'
 
 # RIM weighting (iterative raking) for survey data. A port of weightipy.

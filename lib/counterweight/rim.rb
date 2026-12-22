@@ -29,6 +29,24 @@ module Counterweight
       @group_targets = {}
     end
 
+    # A scheme from a targets hash, plain or segmented: see Targets for its
+    # shapes. Counts and shares are both taken, and brought to percentages.
+    # options: the settings Rim.new takes.
+    def self.from_h(targets, name = nil, **)
+      Targets.apply(new(name, **), targets)
+    end
+
+    # A scheme whose targets are derived from reference rows, or from a table
+    # of totals: see Targets.from_rows and Targets.from_long_rows.
+    def self.from_rows(rows, name = nil, columns:, frequency:, segment_by: nil, **)
+      Targets.apply(new(name, **), Targets.from_rows(rows, columns:, frequency:, segment_by:), derived: true)
+    end
+
+    def self.from_long_rows(rows, name = nil, variable:, category:, value:, segment_by: nil, **)
+      targets = Targets.from_long_rows(rows, variable:, category:, value:, segment_by:)
+      Targets.apply(new(name, **), targets, derived: true)
+    end
+
     def initialize_copy(source)
       super
       @groups = source.groups.dup

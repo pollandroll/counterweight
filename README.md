@@ -9,8 +9,9 @@ It is a Ruby port of [weightipy](https://github.com/kaitumisuuringute-keskus/Wei
 0.4.2 and is checked against it: on every reference case, in its
 weightipy-compatible mode, the weights are identical to the last bit.
 
-> **Status: early.** Raking, the weight cap, filtered groups and group targets
-> are ported. weightipy's scheme builders and validation are not yet.
+> **Status: early.** Raking, the weight cap, filtered groups, group targets,
+> the weighted total and the scheme builders are ported. weightipy's validation
+> is not yet.
 
 ## Installation
 
@@ -85,6 +86,72 @@ group needs a share, and no row may be in two groups.
 `set_targets(targets)` sets the targets of a scheme's only group, and
 `group_name:` names it. In a scheme with several groups, it replaces the
 targets of the group named and keeps its filter.
+
+### Schemes from a hash
+
+`Rim.from_h` builds a scheme from a plain hash, such as one read from JSON. The
+targets may be counts or shares of any total: they are brought to percentages.
+
+```ruby
+scheme = Counterweight::Rim.from_h({
+  gender: { 'male' => 4821, 'female' => 5179 },
+  age: { '18-34' => 0.3, '35+' => 0.7 }
+}, cap: 4)
+```
+
+A segmented hash weights each segment of the rows to its own targets, and the
+segments to their sizes. It makes one group per segment, filtered on the
+`segment_by` column, and sets the group targets.
+
+```ruby
+scheme = Counterweight::Rim.from_h({
+  segment_by: :region,
+  segment_targets: { 'north' => 1200, 'south' => 2800 },
+  segments: {
+    'north' => { gender: { 'male' => 49, 'female' => 51 } },
+    'south' => { gender: { 'male' => 47, 'female' => 53 } }
+  }
+})
+```
+
+The three keys can be symbols or strings. A segment named after a number, such
+as `'1'`, holds the rows coded `'1'` and those coded `1`, and a segment named
+`'north'` holds the rows coded `'north'` and those coded `:north`. The group of a hash
+without segments is named `global_group`.
+
+### Schemes from reference data
+
+`Rim.from_rows` derives the targets from reference rows that each stand for a
+number of people, such as census microdata. `frequency:` names the column that
+holds that number, and `segment_by:` asks for a segmented scheme.
+
+```ruby
+census = [
+  { region: 'north', gender: 'male', age: '18-34', n: 1250.5 },
+  { region: 'south', gender: 'female', age: '35+', n: 980 }
+  # ...
+]
+
+scheme = Counterweight::Rim.from_rows(census, columns: %i[gender age], frequency: :n, segment_by: :region)
+```
+
+`Rim.from_long_rows` does the same from a table of totals, with one row per
+category of a variable. The size of a segment is the sum of its first variable.
+
+```ruby
+table = [
+  { variable: :gender, category: 'male', value: 4821 },
+  { variable: :gender, category: 'female', value: 5179 },
+  { variable: :age, category: '18-34', value: 3000 },
+  { variable: :age, category: '35+', value: 7000 }
+]
+
+scheme = Counterweight::Rim.from_long_rows(table, variable: :variable, category: :category, value: :value)
+```
+
+Both take the name and the options of a scheme, like `Rim.from_h`.
+`Counterweight::Targets.from_rows` and `.from_long_rows` return the hash itself,
+to store it or to change it before `Rim.from_h`.
 
 ### Options
 
@@ -176,6 +243,20 @@ These follow weightipy.
   row that was not raked and leaves it out, so a sample already on target gets
   no weights at all, and it gives a weight of 1 to the rows in no group.
 - A negative `total` raises `ArgumentError`. weightipy ignores it.
+- Targets and schemes are built from arrays of hashes, not from pandas
+  dataframes, and a scheme built without a name has none. weightipy gives it a
+  random one.
+- Variable names keep their type in the targets derived from a table of
+  totals. weightipy turns them into strings.
+- A segment derived from a column of whole numbers is named `"1"`. weightipy
+  names it `"1.0"` when the column also holds a missing value, which makes
+  pandas read it as floats. The rows of the segment and their weights are the
+  same.
+- With targets derived by `Targets.from_rows` or `.from_long_rows` and then
+  passed to `Rim.from_h`, the weights of a segmented scheme can differ from
+  weightipy's in the last bit: it adds up the segment sizes in another way
+  when they come straight from pandas. `Rim.from_rows` and `.from_long_rows`
+  add them up as it does.
 
 ## Development
 
