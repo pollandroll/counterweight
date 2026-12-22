@@ -9,9 +9,9 @@ It is a Ruby port of [weightipy](https://github.com/kaitumisuuringute-keskus/Wei
 0.4.2 and is checked against it: on every reference case, in its
 weightipy-compatible mode, the weights are identical to the last bit.
 
-> **Status: early.** Raking, the weight cap, filtered groups, group targets,
-> the weighted total and the scheme builders are ported. weightipy's validation
-> is not yet.
+> **Status: early.** Everything weightipy offers to weight a survey is ported:
+> raking, the weight cap, filtered groups, group targets, the weighted total,
+> the scheme builders and validation.
 
 ## Installation
 
@@ -153,6 +153,34 @@ Both take the name and the options of a scheme, like `Rim.from_h`.
 `Counterweight::Targets.from_rows` and `.from_long_rows` return the hash itself,
 to store it or to change it before `Rim.from_h`.
 
+### Validation
+
+`validate` checks rows against a scheme before weighting, and returns what
+does not fit as an array of `Counterweight::Issue`.
+
+```ruby
+scheme.validate(rows).each { puts it }
+# [men] age: 3 rows have no answer.
+# [men] region: Categories in the rows but without a target: "centre".
+```
+
+| `type` | `severity` | Meaning |
+|---|---|---|
+| `:empty_group` | `:error` | The filter of the group keeps no row, so weighting would raise. |
+| `:missing_column` | `:error` | No row has the column of a target variable. |
+| `:missing_answers` | `:error` | Rows of the group have no answer for the variable. |
+| `:missing_in_rows` | `:error` | Categories have a target above 0 but no row in the group. |
+| `:missing_in_scheme` | `:warning` | Categories of the rows have no target. |
+
+An issue also holds its `group`, its `variable` (`nil` for an empty group) and
+`details`, a sentence to read. `validate!` raises
+`Counterweight::ValidationError` when there is an error, with every issue in
+its `issues`, and returns the warnings otherwise.
+
+Weighting does not validate. Rows with missing answers or with categories on
+one side only are weighted as described under "Behaviours worth knowing"; an
+empty group and a missing column make weighting raise.
+
 ### Options
 
 | Option | Default | Meaning |
@@ -252,6 +280,14 @@ These follow weightipy.
   names it `"1.0"` when the column also holds a missing value, which makes
   pandas read it as floats. The rows of the segment and their weights are the
   same.
+- Validation checks each group on the rows of its filter. weightipy checks
+  every group against all the rows.
+- An empty group is an error, since weighting it raises, and its target
+  columns are still looked for. weightipy warns of it and checks nothing more.
+- Validation compares categories as raking does, so `1` and `1.0` are the same
+  category and `1` and `'1'` are not. weightipy compares them as strings.
+- `validate!` raises `ValidationError`, and `validate` returns issues as
+  objects. weightipy raises `ValueError` and returns a pandas dataframe.
 - With targets derived by `Targets.from_rows` or `.from_long_rows` and then
   passed to `Rim.from_h`, the weights of a segmented scheme can differ from
   weightipy's in the last bit: it adds up the segment sizes in another way

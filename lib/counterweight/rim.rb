@@ -93,6 +93,21 @@ module Counterweight
       Weighting.new(rows, groups, group_fractions, total:, max_iterations:, convcrit:, cap:, cap_slack:).result
     end
 
+    # What in the rows does not fit the scheme, as an array of Issue: an empty
+    # group, a missing column, missing answers, categories on one side only.
+    def validate(rows)
+      Validation.new(rows, groups).issues
+    end
+
+    # Raises ValidationError when #validate finds an error; returns the
+    # warnings otherwise.
+    def validate!(rows)
+      issues = validate(rows)
+      raise ValidationError, issues if issues.any?(&:error?)
+
+      issues
+    end
+
     private
 
     def group_share_divisor(shares)

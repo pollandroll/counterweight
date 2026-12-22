@@ -27,4 +27,5 @@ Metrics/MethodLength:
 RSpec/LeakyLocalVariable:
   Exclude:
     - 'spec/parity_spec.rb'
+    - 'spec/validation_parity_spec.rb'
     - 'spec/counterweight/pairwise_sum_spec.rb'

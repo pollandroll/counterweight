@@ -1,0 +1,1493 @@
+{
+ "name": "missing_answers",
+ "weightipy_version": "0.4.2",
+ "groups": [
+  {
+   "name": "group",
+   "filter": null,
+   "targets": [
+    [
+     "gender",
+     [
+      [
+       "male",
+       49.0
+      ],
+      [
+       "female",
+       51.0
+      ]
+     ]
+    ],
+    [
+     "age",
+     [
+      [
+       "18-34",
+       30.0
+      ],
+      [
+       "35-49",
+       40.0
+      ],
+      [
+       "50+",
+       30.0
+      ]
+     ]
+    ]
+   ]
+  }
+ ],
+ "rows": [
+  {
+   "id": 1,
+   "gender": "male",
+   "age": "50+"
+  },
+  {
+   "id": 2,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 3,
+   "gender": "female",
+   "age": "35-49"
+  },
+  {
+   "id": 4,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 5,
+   "gender": "female"
+  },
+  {
+   "id": 6,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 7,
+   "gender": "male",
+   "age": "50+"
+  },
+  {
+   "id": 8,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 9,
+   "gender": "male",
+   "age": "50+"
+  },
+  {
+   "id": 10,
+   "gender": "female",
+   "age": "35-49"
+  },
+  {
+   "id": 11,
+   "gender": "female",
+   "age": "18-34"
+  },
+  {
+   "id": 12,
+   "gender": "male",
+   "age": "50+"
+  },
+  {
+   "id": 13,
+   "gender": "female",
+   "age": "18-34"
+  },
+  {
+   "id": 14,
+   "gender": "male",
+   "age": "35-49"
+  },
+  {
+   "id": 15,
+   "gender": "female",
+   "age": "35-49"
+  },
+  {
+   "id": 16,
+   "gender": "female",
+   "age": "35-49"
+  },
+  {
+   "id": 17,
+   "gender": "female",
+   "age": "50+"
+  },
+  {
+   "id": 18,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 19,
+   "gender": "male",
+   "age": "50+"
+  },
+  {
+   "id": 20,
+   "gender": "female",
+   "age": "18-34"
+  },
+  {
+   "id": 21,
+   "gender": "male",
+   "age": "35-49"
+  },
+  {
+   "id": 22,
+   "gender": "female",
+   "age": "50+"
+  },
+  {
+   "id": 23,
+   "gender": "male",
+   "age": "35-49"
+  },
+  {
+   "id": 24,
+   "gender": "female",
+   "age": "18-34"
+  },
+  {
+   "id": 25,
+   "gender": "male",
+   "age": "35-49"
+  },
+  {
+   "id": 26,
+   "gender": "male",
+   "age": "50+"
+  },
+  {
+   "id": 27,
+   "gender": "female",
+   "age": "35-49"
+  },
+  {
+   "id": 28,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 29,
+   "gender": "female",
+   "age": "18-34"
+  },
+  {
+   "id": 30,
+   "gender": "male",
+   "age": "35-49"
+  },
+  {
+   "id": 31,
+   "gender": "female",
+   "age": "18-34"
+  },
+  {
+   "id": 32,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 33,
+   "gender": "female",
+   "age": "18-34"
+  },
+  {
+   "id": 34,
+   "age": "18-34"
+  },
+  {
+   "id": 35,
+   "age": "50+"
+  },
+  {
+   "id": 36,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 37,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 38,
+   "gender": "male",
+   "age": "50+"
+  },
+  {
+   "id": 39,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 40,
+   "gender": "female",
+   "age": "35-49"
+  },
+  {
+   "id": 41,
+   "gender": "female",
+   "age": "35-49"
+  },
+  {
+   "id": 42,
+   "gender": "male",
+   "age": "35-49"
+  },
+  {
+   "id": 43,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 44,
+   "gender": "female",
+   "age": "18-34"
+  },
+  {
+   "id": 45,
+   "age": "18-34"
+  },
+  {
+   "id": 46,
+   "gender": "male",
+   "age": "35-49"
+  },
+  {
+   "id": 47,
+   "gender": "male",
+   "age": "50+"
+  },
+  {
+   "id": 48,
+   "gender": "female",
+   "age": "18-34"
+  },
+  {
+   "id": 49
+  },
+  {
+   "id": 50,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 51,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 52,
+   "gender": "female",
+   "age": "18-34"
+  },
+  {
+   "id": 53,
+   "age": "18-34"
+  },
+  {
+   "id": 54,
+   "age": "35-49"
+  },
+  {
+   "id": 55,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 56,
+   "gender": "male",
+   "age": "35-49"
+  },
+  {
+   "id": 57,
+   "gender": "male"
+  },
+  {
+   "id": 58,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 59,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 60,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 61,
+   "gender": "male",
+   "age": "35-49"
+  },
+  {
+   "id": 62,
+   "gender": "male",
+   "age": "50+"
+  },
+  {
+   "id": 63,
+   "gender": "male",
+   "age": "35-49"
+  },
+  {
+   "id": 64,
+   "gender": "male",
+   "age": "35-49"
+  },
+  {
+   "id": 65,
+   "gender": "female",
+   "age": "35-49"
+  },
+  {
+   "id": 66,
+   "gender": "female",
+   "age": "18-34"
+  },
+  {
+   "id": 67,
+   "gender": "female",
+   "age": "35-49"
+  },
+  {
+   "id": 68,
+   "gender": "female",
+   "age": "18-34"
+  },
+  {
+   "id": 69,
+   "gender": "female",
+   "age": "18-34"
+  },
+  {
+   "id": 70,
+   "age": "50+"
+  },
+  {
+   "id": 71,
+   "gender": "female",
+   "age": "50+"
+  },
+  {
+   "id": 72,
+   "gender": "female",
+   "age": "18-34"
+  },
+  {
+   "id": 73,
+   "gender": "female",
+   "age": "35-49"
+  },
+  {
+   "id": 74,
+   "age": "18-34"
+  },
+  {
+   "id": 75,
+   "gender": "female",
+   "age": "18-34"
+  },
+  {
+   "id": 76,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 77,
+   "gender": "female",
+   "age": "18-34"
+  },
+  {
+   "id": 78,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 79,
+   "gender": "male",
+   "age": "50+"
+  },
+  {
+   "id": 80,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 81,
+   "age": "18-34"
+  },
+  {
+   "id": 82,
+   "gender": "female",
+   "age": "18-34"
+  },
+  {
+   "id": 83,
+   "gender": "male"
+  },
+  {
+   "id": 84,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 85,
+   "gender": "male",
+   "age": "35-49"
+  },
+  {
+   "id": 86,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 87,
+   "gender": "female"
+  },
+  {
+   "id": 88,
+   "age": "18-34"
+  },
+  {
+   "id": 89,
+   "gender": "female",
+   "age": "18-34"
+  },
+  {
+   "id": 90,
+   "gender": "male",
+   "age": "50+"
+  },
+  {
+   "id": 91,
+   "gender": "female",
+   "age": "35-49"
+  },
+  {
+   "id": 92,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 93,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 94,
+   "gender": "female",
+   "age": "18-34"
+  },
+  {
+   "id": 95,
+   "gender": "female",
+   "age": "35-49"
+  },
+  {
+   "id": 96,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 97,
+   "gender": "male",
+   "age": "50+"
+  },
+  {
+   "id": 98,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 99,
+   "gender": "male",
+   "age": "50+"
+  },
+  {
+   "id": 100,
+   "gender": "female",
+   "age": "35-49"
+  },
+  {
+   "id": 101,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 102,
+   "gender": "male",
+   "age": "35-49"
+  },
+  {
+   "id": 103,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 104,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 105,
+   "gender": "female",
+   "age": "50+"
+  },
+  {
+   "id": 106,
+   "gender": "male",
+   "age": "50+"
+  },
+  {
+   "id": 107,
+   "age": "50+"
+  },
+  {
+   "id": 108,
+   "gender": "male",
+   "age": "35-49"
+  },
+  {
+   "id": 109,
+   "gender": "male"
+  },
+  {
+   "id": 110,
+   "gender": "female",
+   "age": "50+"
+  },
+  {
+   "id": 111,
+   "gender": "male",
+   "age": "50+"
+  },
+  {
+   "id": 112,
+   "age": "18-34"
+  },
+  {
+   "id": 113,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 114,
+   "gender": "female"
+  },
+  {
+   "id": 115,
+   "gender": "male",
+   "age": "50+"
+  },
+  {
+   "id": 116,
+   "gender": "female",
+   "age": "18-34"
+  },
+  {
+   "id": 117,
+   "gender": "female",
+   "age": "18-34"
+  },
+  {
+   "id": 118,
+   "gender": "female"
+  },
+  {
+   "id": 119,
+   "gender": "female",
+   "age": "18-34"
+  },
+  {
+   "id": 120
+  },
+  {
+   "id": 121,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 122,
+   "gender": "male"
+  },
+  {
+   "id": 123,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 124
+  },
+  {
+   "id": 125,
+   "gender": "male",
+   "age": "35-49"
+  },
+  {
+   "id": 126,
+   "gender": "female",
+   "age": "50+"
+  },
+  {
+   "id": 127,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 128,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 129,
+   "gender": "female",
+   "age": "18-34"
+  },
+  {
+   "id": 130,
+   "gender": "female",
+   "age": "18-34"
+  },
+  {
+   "id": 131,
+   "gender": "female"
+  },
+  {
+   "id": 132,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 133,
+   "gender": "male",
+   "age": "50+"
+  },
+  {
+   "id": 134,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 135,
+   "gender": "female",
+   "age": "50+"
+  },
+  {
+   "id": 136,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 137,
+   "gender": "female",
+   "age": "18-34"
+  },
+  {
+   "id": 138,
+   "gender": "male",
+   "age": "35-49"
+  },
+  {
+   "id": 139,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 140,
+   "age": "18-34"
+  },
+  {
+   "id": 141,
+   "age": "35-49"
+  },
+  {
+   "id": 142,
+   "gender": "female",
+   "age": "50+"
+  },
+  {
+   "id": 143,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 144,
+   "gender": "male",
+   "age": "35-49"
+  },
+  {
+   "id": 145,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 146,
+   "age": "50+"
+  },
+  {
+   "id": 147,
+   "age": "18-34"
+  },
+  {
+   "id": 148,
+   "gender": "male",
+   "age": "50+"
+  },
+  {
+   "id": 149,
+   "gender": "male",
+   "age": "35-49"
+  },
+  {
+   "id": 150,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 151,
+   "gender": "male"
+  },
+  {
+   "id": 152,
+   "gender": "male"
+  },
+  {
+   "id": 153,
+   "gender": "male",
+   "age": "50+"
+  },
+  {
+   "id": 154,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 155,
+   "gender": "male"
+  },
+  {
+   "id": 156,
+   "gender": "female",
+   "age": "35-49"
+  },
+  {
+   "id": 157,
+   "gender": "male",
+   "age": "35-49"
+  },
+  {
+   "id": 158,
+   "gender": "male",
+   "age": "35-49"
+  },
+  {
+   "id": 159,
+   "gender": "female"
+  },
+  {
+   "id": 160,
+   "age": "35-49"
+  },
+  {
+   "id": 161,
+   "age": "35-49"
+  },
+  {
+   "id": 162,
+   "gender": "male",
+   "age": "35-49"
+  },
+  {
+   "id": 163,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 164,
+   "gender": "male",
+   "age": "50+"
+  },
+  {
+   "id": 165,
+   "gender": "male",
+   "age": "35-49"
+  },
+  {
+   "id": 166,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 167,
+   "gender": "male",
+   "age": "35-49"
+  },
+  {
+   "id": 168,
+   "gender": "male",
+   "age": "50+"
+  },
+  {
+   "id": 169,
+   "age": "35-49"
+  },
+  {
+   "id": 170,
+   "gender": "female",
+   "age": "50+"
+  },
+  {
+   "id": 171,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 172,
+   "gender": "female",
+   "age": "35-49"
+  },
+  {
+   "id": 173,
+   "gender": "male",
+   "age": "35-49"
+  },
+  {
+   "id": 174,
+   "gender": "male",
+   "age": "35-49"
+  },
+  {
+   "id": 175,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 176,
+   "age": "18-34"
+  },
+  {
+   "id": 177,
+   "gender": "female",
+   "age": "18-34"
+  },
+  {
+   "id": 178,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 179
+  },
+  {
+   "id": 180,
+   "gender": "female",
+   "age": "18-34"
+  },
+  {
+   "id": 181,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 182,
+   "gender": "female",
+   "age": "50+"
+  },
+  {
+   "id": 183,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 184,
+   "gender": "female",
+   "age": "35-49"
+  },
+  {
+   "id": 185,
+   "gender": "male"
+  },
+  {
+   "id": 186,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 187,
+   "gender": "male",
+   "age": "35-49"
+  },
+  {
+   "id": 188,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 189,
+   "gender": "male"
+  },
+  {
+   "id": 190,
+   "gender": "female",
+   "age": "18-34"
+  },
+  {
+   "id": 191,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 192,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 193,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 194,
+   "gender": "male"
+  },
+  {
+   "id": 195,
+   "gender": "female",
+   "age": "18-34"
+  },
+  {
+   "id": 196,
+   "gender": "female",
+   "age": "35-49"
+  },
+  {
+   "id": 197,
+   "gender": "female"
+  },
+  {
+   "id": 198,
+   "gender": "male"
+  },
+  {
+   "id": 199,
+   "gender": "male"
+  },
+  {
+   "id": 200,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 201,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 202,
+   "gender": "female",
+   "age": "18-34"
+  },
+  {
+   "id": 203,
+   "gender": "male",
+   "age": "35-49"
+  },
+  {
+   "id": 204,
+   "gender": "female",
+   "age": "50+"
+  },
+  {
+   "id": 205,
+   "age": "50+"
+  },
+  {
+   "id": 206,
+   "age": "35-49"
+  },
+  {
+   "id": 207,
+   "gender": "male"
+  },
+  {
+   "id": 208,
+   "gender": "male",
+   "age": "50+"
+  },
+  {
+   "id": 209,
+   "gender": "male",
+   "age": "50+"
+  },
+  {
+   "id": 210,
+   "gender": "female",
+   "age": "35-49"
+  },
+  {
+   "id": 211,
+   "gender": "female",
+   "age": "18-34"
+  },
+  {
+   "id": 212,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 213,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 214,
+   "gender": "male",
+   "age": "35-49"
+  },
+  {
+   "id": 215,
+   "gender": "female",
+   "age": "18-34"
+  },
+  {
+   "id": 216,
+   "age": "18-34"
+  },
+  {
+   "id": 217,
+   "gender": "male",
+   "age": "35-49"
+  },
+  {
+   "id": 218,
+   "age": "35-49"
+  },
+  {
+   "id": 219,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 220,
+   "gender": "female",
+   "age": "35-49"
+  },
+  {
+   "id": 221,
+   "gender": "female",
+   "age": "50+"
+  },
+  {
+   "id": 222,
+   "gender": "male"
+  },
+  {
+   "id": 223,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 224,
+   "gender": "female",
+   "age": "50+"
+  },
+  {
+   "id": 225,
+   "gender": "male",
+   "age": "50+"
+  },
+  {
+   "id": 226,
+   "gender": "male",
+   "age": "35-49"
+  },
+  {
+   "id": 227,
+   "gender": "male",
+   "age": "50+"
+  },
+  {
+   "id": 228,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 229,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 230,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 231,
+   "gender": "female"
+  },
+  {
+   "id": 232,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 233,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 234,
+   "gender": "male",
+   "age": "50+"
+  },
+  {
+   "id": 235,
+   "gender": "male",
+   "age": "50+"
+  },
+  {
+   "id": 236,
+   "gender": "male",
+   "age": "35-49"
+  },
+  {
+   "id": 237,
+   "gender": "female",
+   "age": "18-34"
+  },
+  {
+   "id": 238,
+   "gender": "female",
+   "age": "35-49"
+  },
+  {
+   "id": 239,
+   "age": "18-34"
+  },
+  {
+   "id": 240,
+   "gender": "male",
+   "age": "35-49"
+  },
+  {
+   "id": 241,
+   "gender": "female",
+   "age": "18-34"
+  },
+  {
+   "id": 242,
+   "gender": "female",
+   "age": "18-34"
+  },
+  {
+   "id": 243,
+   "gender": "female",
+   "age": "18-34"
+  },
+  {
+   "id": 244,
+   "gender": "male",
+   "age": "35-49"
+  },
+  {
+   "id": 245,
+   "gender": "female",
+   "age": "18-34"
+  },
+  {
+   "id": 246,
+   "gender": "female",
+   "age": "50+"
+  },
+  {
+   "id": 247,
+   "gender": "male"
+  },
+  {
+   "id": 248,
+   "gender": "female",
+   "age": "35-49"
+  },
+  {
+   "id": 249,
+   "gender": "male",
+   "age": "35-49"
+  },
+  {
+   "id": 250,
+   "gender": "female",
+   "age": "35-49"
+  },
+  {
+   "id": 251,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 252
+  },
+  {
+   "id": 253,
+   "gender": "male",
+   "age": "35-49"
+  },
+  {
+   "id": 254,
+   "gender": "male"
+  },
+  {
+   "id": 255,
+   "gender": "female",
+   "age": "35-49"
+  },
+  {
+   "id": 256,
+   "gender": "male",
+   "age": "50+"
+  },
+  {
+   "id": 257,
+   "age": "18-34"
+  },
+  {
+   "id": 258,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 259,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 260,
+   "gender": "female",
+   "age": "18-34"
+  },
+  {
+   "id": 261,
+   "gender": "female",
+   "age": "18-34"
+  },
+  {
+   "id": 262,
+   "gender": "male"
+  },
+  {
+   "id": 263
+  },
+  {
+   "id": 264,
+   "gender": "female",
+   "age": "50+"
+  },
+  {
+   "id": 265,
+   "gender": "male",
+   "age": "35-49"
+  },
+  {
+   "id": 266,
+   "gender": "male",
+   "age": "35-49"
+  },
+  {
+   "id": 267,
+   "gender": "female",
+   "age": "18-34"
+  },
+  {
+   "id": 268,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 269,
+   "gender": "female",
+   "age": "18-34"
+  },
+  {
+   "id": 270,
+   "age": "50+"
+  },
+  {
+   "id": 271,
+   "gender": "male",
+   "age": "50+"
+  },
+  {
+   "id": 272,
+   "gender": "male",
+   "age": "35-49"
+  },
+  {
+   "id": 273,
+   "gender": "male"
+  },
+  {
+   "id": 274,
+   "gender": "male",
+   "age": "35-49"
+  },
+  {
+   "id": 275,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 276,
+   "gender": "male",
+   "age": "35-49"
+  },
+  {
+   "id": 277,
+   "gender": "male",
+   "age": "50+"
+  },
+  {
+   "id": 278,
+   "gender": "female",
+   "age": "50+"
+  },
+  {
+   "id": 279,
+   "gender": "female",
+   "age": "18-34"
+  },
+  {
+   "id": 280,
+   "age": "35-49"
+  },
+  {
+   "id": 281,
+   "gender": "female",
+   "age": "35-49"
+  },
+  {
+   "id": 282,
+   "gender": "male",
+   "age": "35-49"
+  },
+  {
+   "id": 283,
+   "gender": "male",
+   "age": "50+"
+  },
+  {
+   "id": 284,
+   "gender": "female"
+  },
+  {
+   "id": 285,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 286,
+   "gender": "female",
+   "age": "18-34"
+  },
+  {
+   "id": 287,
+   "gender": "female",
+   "age": "35-49"
+  },
+  {
+   "id": 288,
+   "gender": "female",
+   "age": "50+"
+  },
+  {
+   "id": 289,
+   "gender": "male",
+   "age": "50+"
+  },
+  {
+   "id": 290,
+   "gender": "female",
+   "age": "18-34"
+  },
+  {
+   "id": 291,
+   "gender": "female",
+   "age": "35-49"
+  },
+  {
+   "id": 292,
+   "gender": "female"
+  },
+  {
+   "id": 293,
+   "gender": "female",
+   "age": "50+"
+  },
+  {
+   "id": 294,
+   "gender": "male",
+   "age": "50+"
+  },
+  {
+   "id": 295,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 296,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 297,
+   "gender": "female",
+   "age": "35-49"
+  },
+  {
+   "id": 298,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 299,
+   "gender": "male",
+   "age": "18-34"
+  },
+  {
+   "id": 300,
+   "gender": "male",
+   "age": "18-34"
+  }
+ ],
+ "expected": {
+  "issues": [
+   [
+    "group",
+    "gender",
+    "NaN Values",
+    "Error"
+   ],
+   [
+    "group",
+    "age",
+    "NaN Values",
+    "Error"
+   ]
+  ]
+ }
+}

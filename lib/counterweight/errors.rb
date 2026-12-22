@@ -13,4 +13,15 @@ module Counterweight
 
   # The group targets do not match the groups, or a row is in several groups.
   class InvalidGroupTargetsError < Error; end
+
+  # Rim#validate! found rows that do not fit the scheme. #issues holds
+  # everything found, warnings included.
+  class ValidationError < Error
+    attr_reader :issues
+
+    def initialize(issues)
+      @issues = issues
+      super("Validation failed:\n#{issues.select(&:error?).join("\n")}")
+    end
+  end
 end

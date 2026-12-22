@@ -142,6 +142,24 @@ def run_scheme(name, rows, scheme=None, reference=None, **rim_params):
     write(case)
 
 
+def validate(name, rows, targets):
+    """The issues weightipy finds in the rows, for one group named GROUP with `targets`.
+
+    No filtered group: weightipy checks every group against all the rows.
+    """
+    scheme = wp.Rim("scheme")
+    scheme.add_group(name=GROUP, targets=targets)
+    found = wp.validate_scheme(pd.DataFrame(rows), scheme, raise_error=False)
+    write({
+        "name": name,
+        "weightipy_version": wp.__version__,
+        "groups": [{"name": GROUP, "filter": None, "targets": pairs(targets)}],
+        "rows": rows,
+        "expected": {"issues": [[issue.group, issue.variable, issue.issue_type, issue.severity]
+                                for issue in found.itertuples()]},
+    }, FIXTURES / "validation")
+
+
 GENDER = {"male": 60, "female": 40}
 AGE = {"18-34": 50, "35-49": 30, "50+": 20}
 REGION = {"north": 10, "south": 40, "east": 25, "west": 25}
@@ -236,6 +254,7 @@ def main():
     group_cases()
     total_cases()
     scheme_cases()
+    validation_cases()
 
 
 def group_cases():
@@ -368,6 +387,25 @@ def scheme_cases():
                                    for row in table(region, 46 + seed)],
                           "args": {**long_args, "col_filter": "region"}})
 
+
+def validation_cases():
+    both = [GENDER_TARGET, AGE_TARGET]
+    validate("clean", sample(50, 300, {"gender": GENDER, "age": AGE}), both)
+    validate("missing_answers", sample(51, 300, {"gender": GENDER, "age": AGE}, missing=0.1), both)
+    validate("code_without_target", sample(53, 300, {"gender": {"male": 55, "female": 40, "other": 5}, "age": AGE}),
+             both)
+
+    # A category with a target of 0 may have no respondent.
+    nobody_over_50 = sample(52, 300, {"gender": GENDER, "age": {"18-34": 60, "35-49": 40}})
+    validate("code_without_respondents", nobody_over_50, both)
+    validate("zero_target_without_respondents", nobody_over_50,
+             [GENDER_TARGET, {"age": {"18-34": 45.0, "35-49": 55.0, "50+": 0.0}}])
+
+    validate("missing_column", sample(54, 100, {"gender": GENDER}), [GENDER_TARGET, REGION_TARGET])
+    validate("several_issues",
+             sample(56, 300, {"gender": GENDER, "age": AGE, "region": {"north": 50, "south": 45, "centre": 5}},
+                    missing=0.05),
+             [GENDER_TARGET, OLDER, REGION_TARGET])
 
 
 if __name__ == "__main__":
