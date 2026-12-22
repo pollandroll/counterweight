@@ -51,13 +51,14 @@ module Counterweight
 
     # { type => details } for one target variable of a group.
     def variable_issues(column, shares, members)
-      return { missing_column: 'The rows have no such column.' } if @rows.none? { it.key?(column) }
+      return { missing_column: 'The rows have no such column.' } unless @selection.column?(column)
 
-      answers = members.map { Raking.normalize(it[column]) }
+      counts = members.map { Raking.normalize(it[column]) }.tally
+      answers = counts.keys.compact
       {
-        missing_answers: missing_answers(answers.count(nil)),
+        missing_answers: missing_answers(counts.fetch(nil, 0)),
         missing_in_rows: codes('Categories with a target but no row', positive(shares) - answers),
-        missing_in_scheme: codes('Categories in the rows but without a target', answers.compact.uniq - shares.keys)
+        missing_in_scheme: codes('Categories in the rows but without a target', answers - shares.keys)
       }.compact
     end
 

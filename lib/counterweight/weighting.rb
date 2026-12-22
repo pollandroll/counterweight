@@ -12,8 +12,8 @@ module Counterweight
       @group_targets = group_targets
       @total = total
       @raking_options = raking_options
-      selection = Selection.new(rows)
-      @members = groups.transform_values { selection.indices(it.filter) }
+      @selection = Selection.new(rows)
+      @members = groups.transform_values { @selection.indices(it.filter) }
     end
 
     def result
@@ -48,7 +48,7 @@ module Counterweight
     end
 
     def check_columns(group)
-      missing = group.columns.find { |column| @rows.none? { it.key?(column) } }
+      missing = group.columns.find { !@selection.column?(it) }
       raise InvalidTargetsError, %(Column "#{missing}" not found in the rows.) if missing
     end
 
