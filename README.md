@@ -115,7 +115,8 @@ scheme = Counterweight::Rim.from_h({
 ```
 
 The three keys can be symbols or strings. A segment named after a number, such
-as `'1'`, holds the rows coded `'1'` and those coded `1`. The group of a hash
+as `'1'`, holds the rows coded `'1'` and those coded `1`, and a segment named
+`'north'` holds the rows coded `'north'` and those coded `:north`. The group of a hash
 without segments is named `global_group`.
 
 ### Schemes from reference data
@@ -165,7 +166,7 @@ scheme.validate(rows).each { puts it }
 
 | `type` | `severity` | Meaning |
 |---|---|---|
-| `:empty_group` | `:warning` | The filter of the group keeps no row. |
+| `:empty_group` | `:error` | The filter of the group keeps no row, so weighting would raise. |
 | `:missing_column` | `:error` | No row has the column of a target variable. |
 | `:missing_answers` | `:error` | Rows of the group have no answer for the variable. |
 | `:missing_in_rows` | `:error` | Categories have a target above 0 but no row in the group. |
@@ -176,8 +177,9 @@ An issue also holds its `group`, its `variable` (`nil` for an empty group) and
 `Counterweight::ValidationError` when there is an error, with every issue in
 its `issues`, and returns the warnings otherwise.
 
-Weighting does not validate: rows that raise an error here are weighted as
-described under "Behaviours worth knowing".
+Weighting does not validate. Rows with missing answers or with categories on
+one side only are weighted as described under "Behaviours worth knowing"; an
+empty group and a missing column make weighting raise.
 
 ### Options
 
@@ -236,9 +238,14 @@ These follow weightipy.
 - A target of 0 is treated as a tiny positive count, not as zero.
 - A cap that the targets cannot be met under wins: the weights respect the cap
   and miss the targets.
-- With a `total`, the raked rows add up to it, and the rows left out of the
-  raking keep their weight of 1 on top. With group targets as well, each group
-  holds its share of the total, the rows left out of the raking included.
+- A `total` scales the raked weights by the total divided by the number of
+  raked rows, and the rows left out of the raking keep their weight of 1 on
+  top. With group targets as well, each group is scaled to its share of the
+  total, the rows left out of the raking included.
+- The weights so add up to the total when the raked weights add up to the
+  number of rows. They add up to less when a category with a target has no
+  respondent: with `total: 1000`, a category at 30% that nobody is in leaves a
+  weighted total of 700.
 - The cap applies to the raked weights, before any scaling to a total.
 
 ### Differences from weightipy
@@ -269,8 +276,14 @@ These follow weightipy.
   random one.
 - Variable names keep their type in the targets derived from a table of
   totals. weightipy turns them into strings.
+- A segment derived from a column of whole numbers is named `"1"`. weightipy
+  names it `"1.0"` when the column also holds a missing value, which makes
+  pandas read it as floats. The rows of the segment and their weights are the
+  same.
 - Validation checks each group on the rows of its filter. weightipy checks
   every group against all the rows.
+- An empty group is an error, since weighting it raises, and its target
+  columns are still looked for. weightipy warns of it and checks nothing more.
 - Validation compares categories as raking does, so `1` and `1.0` are the same
   category and `1` and `'1'` are not. weightipy compares them as strings.
 - `validate!` raises `ValidationError`, and `validate` returns issues as
