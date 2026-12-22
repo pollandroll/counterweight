@@ -24,7 +24,7 @@ module Counterweight
 
     # Rows are indexed once per filter column, whatever the number of groups.
     def matching(column, codes)
-      @indices_by_code[column] ||= @rows.each_index.group_by { Raking.normalize(@rows[it][column]) }
+      @indices_by_code[column] ||= Raking.indices_by_code(@rows, column)
       indices = @indices_by_code[column].values_at(*codes).compact
       indices.one? ? indices.first : indices.flatten.sort
     end

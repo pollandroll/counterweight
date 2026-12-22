@@ -29,6 +29,17 @@ module Counterweight
       columns.none? { Raking.normalize(row[it]).nil? }
     end
 
+    # The categories with a target above 0 that none of the rows is in, as
+    # EmptyCategory, in the order of the targets. A category nobody is in may
+    # have a target of 0.
+    def empty_categories(rows)
+      targets.flat_map do |column, shares|
+        answers = rows.to_set { Raking.normalize(it[column]) }
+        empty = shares.select { |code, share| share.positive? && !answers.include?(code) }
+        empty.keys.map { EmptyCategory.new(group: name, variable: column, code: it) }
+      end
+    end
+
     private
 
     def codes(given)
