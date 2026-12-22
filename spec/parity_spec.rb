@@ -1,6 +1,7 @@
 # Every fixture holds an input and what weightipy returned for it
 # (see script/generate_fixtures.py). Numbers are compared within
-# CloseTo::TOLERANCE.
+# CloseTo::TOLERANCE. A fixture with a counterweight_error is a case
+# weightipy weights and Counterweight refuses: only the error is checked.
 RSpec.describe 'Parity with weightipy' do # rubocop:disable RSpec/DescribeClass
   report_readers = {
     'Total: unweighted' => :unweighted_total,
@@ -14,7 +15,8 @@ RSpec.describe 'Parity with weightipy' do # rubocop:disable RSpec/DescribeClass
     'invalid_targets' => Counterweight::InvalidTargetsError,
     'invalid_cap' => Counterweight::InvalidCapError,
     'no_complete_rows' => Counterweight::NoCompleteRowsError,
-    'invalid_group_targets' => Counterweight::InvalidGroupTargetsError
+    'invalid_group_targets' => Counterweight::InvalidGroupTargetsError,
+    'empty_category' => Counterweight::EmptyCategoryError
   }
   fixtures = Dir[File.join(__dir__, 'fixtures', '*.json')].map { JSON.load_file(it) }
 
@@ -29,6 +31,14 @@ RSpec.describe 'Parity with weightipy' do # rubocop:disable RSpec/DescribeClass
       subject(:result) { Counterweight.weight(fixture['rows'], scheme) }
 
       let(:scheme) { FixtureScheme.build(fixture) }
+
+      if fixture['counterweight_error']
+        it 'raises where weightipy returns weights' do
+          expect { result }.to raise_error(errors.fetch(fixture['counterweight_error']))
+        end
+
+        next
+      end
 
       if expected['error']
         it 'raises as weightipy does' do

@@ -63,34 +63,16 @@ module Counterweight
     def cells
       @targets.flat_map do |column, shares|
         indices_by_code = self.class.indices_by_code(@rows, column)
-        filled = shares.select { |code, _share| indices_by_code.key?(code) }
-        whole = whole(column, shares, filled)
 
-        filled.map { |code, share| [indices_by_code[code], target_count(share, whole)] }
+        shares.filter_map do |code, share|
+          indices = indices_by_code[code]
+          [indices, target_count(share)] if indices
+        end
       end
     end
 
-    # What the shares of a variable are out of: 100, or what the categories
-    # with respondents add up to when one has none. Its target is so shared
-    # among the others, in proportion to theirs, and the targets of the
-    # variable still add up to the number of rows.
-    def whole(column, shares, filled)
-      return 100 if filled.size == shares.size
-
-      sum = filled.sum { |_code, share| share.to_f }
-      # Nothing to share the targets among: raking would bring every weight
-      # to nearly 0.
-      raise InvalidTargetsError, nothing_to_rake(column) if sum.zero?
-
-      sum
-    end
-
-    def nothing_to_rake(column)
-      %(No category of the variable "#{column}" has both a respondent and a target above 0.)
-    end
-
-    def target_count(share, whole)
-      count = share.to_f / whole * @size
+    def target_count(share)
+      count = share.to_f / 100 * @size
       count.zero? ? ZERO_TARGET : count
     end
 

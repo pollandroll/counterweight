@@ -43,6 +43,7 @@ module Counterweight
     def group_issues(group)
       members = @rows.values_at(*@selection.indices(group.filter))
       empty = members.empty? ? [issue(group, nil, :empty_group, 'No row is in this group.')] : []
+      @empty = empty_categories(group, members)
 
       empty + group.targets.flat_map do |column, shares|
         variable_issues(column, shares, members).map { |type, details| issue(group, column, type, details) }
@@ -61,14 +62,18 @@ module Counterweight
       answers = counts.keys.compact
       {
         missing_answers: missing_answers(counts.fetch(nil, 0)),
-        missing_in_rows: codes('Categories with a target but no row', positive(shares) - answers),
+        missing_in_rows: codes('Categories with a target but no row to rake', @empty.fetch(column, [])),
         missing_in_scheme: codes('Categories in the rows but without a target', answers - shares.keys)
       }.compact
     end
 
-    # A category with a target of 0 may have no row.
-    def positive(shares)
-      shares.select { |_code, share| share.positive? }.keys
+    # { column => codes } of the categories weighting would refuse: those with
+    # a target above 0 that none of the rows to rake is in. When no row can be
+    # raked at all, weighting fails for that instead, and the categories are
+    # looked for in every row.
+    def empty_categories(group, members)
+      raked = group.complete(members)
+      group.empty_categories(raked.empty? ? members : raked).group_by(&:variable).transform_values { it.map(&:code) }
     end
 
     def missing_answers(count)

@@ -2,16 +2,19 @@
 
 ## Unreleased
 
-- A category with a target but no respondent now has its target shared among
-  the other categories of its variable, in proportion to theirs. Before, as in
-  weightipy, the category was skipped while the others kept their targets, so
-  the weights added up to less than the number of rows (or than `total:`), to
-  a total that depended on which variable was raked last. Weights only change
-  for schemes with such a category: `validate` reports it as
-  `:missing_in_rows`, and `fit` still shows it with a gap of minus its target.
-- Weighting raises `InvalidTargetsError` when no category of a variable has
-  both a respondent and a target above 0, instead of returning weights close
-  to 0.
+- **Breaking:** weighting raises `EmptyCategoryError` when a category with a
+  target above 0 has no row to rake. Schemes with such a category used to be
+  weighted, as in weightipy: they now raise until the category gets a target
+  of 0 or is merged with another. Before, the category was skipped while the
+  others kept their targets, so the weights added up to less than the number
+  of rows (or than `total:`), to a total that depended on which variable was
+  raked last.
+- `EmptyCategoryError#categories` lists every such category, for all variables
+  and all groups, as `EmptyCategory` (`group`, `variable`, `code`).
+- `validate` now looks for `:missing_in_rows` among the rows that would be
+  raked, those with an answer for every target variable, so that it agrees
+  with the error. A category whose only rows miss another answer is now
+  reported; it was not before. Its details read "no row to rake".
 - `Summary#fit` reports how far the weighted sample is from the targets: one
   entry per category with a target (`variable`, `code`, `target`,
   `unweighted`, `weighted`, `gap`), among the rows that were raked.

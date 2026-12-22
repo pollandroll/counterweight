@@ -191,7 +191,7 @@ scheme.validate(rows).each { puts it }
 | `:empty_group` | `:error` | The filter of the group keeps no row, so weighting would raise. |
 | `:missing_column` | `:error` | No row has the column of a target variable. |
 | `:missing_answers` | `:error` | Rows of the group have no answer for the variable. |
-| `:missing_in_rows` | `:error` | Categories have a target above 0 but no row in the group. |
+| `:missing_in_rows` | `:error` | Categories have a target above 0 but no row to rake in the group, so weighting would raise. |
 | `:missing_in_scheme` | `:warning` | Categories of the rows have no target. |
 
 An issue also holds its `group`, its `variable` (`nil` for an empty group) and
@@ -199,9 +199,38 @@ An issue also holds its `group`, its `variable` (`nil` for an empty group) and
 `Counterweight::ValidationError` when there is an error, with every issue in
 its `issues`, and returns the warnings otherwise.
 
-Weighting does not validate. Rows with missing answers or with categories on
-one side only are weighted as described under "Behaviours worth knowing"; an
-empty group and a missing column make weighting raise.
+Weighting does not validate. Rows with missing answers or with categories
+without a target are weighted as described under "Behaviours worth knowing";
+an empty group, a missing column and a category with a target but no row to
+rake make weighting raise.
+
+### Empty categories
+
+A category with a target above 0 needs at least one row to rake. Otherwise
+raking would skip it while the other categories keep their targets, and the
+weights would add up to less than the number of rows. Weighting raises
+instead, before raking anything:
+
+```ruby
+begin
+  scheme.weight(rows)
+rescue Counterweight::EmptyCategoryError => e
+  e.categories.each { p it.to_h }
+  # { group: 'men', variable: :age, code: 'old' }
+  # { group: 'women', variable: :region, code: 'east' }
+end
+```
+
+- `categories` lists every such category at once, for all variables and all
+  groups, in the order of the groups and of their targets. A code is the one
+  given in the targets, a whole float alone becoming an integer.
+- The rows to rake are those with an answer for every target variable. A
+  category whose only rows miss another answer is empty too.
+- A category nobody is in may have a target of 0. To weight all the same, set
+  its target to 0 and give its share to another category, or merge the two.
+- `validate` reports the same categories as `:missing_in_rows`. When no row of
+  a group can be raked at all, weighting raises `NoCompleteRowsError` instead,
+  and `validate` then looks for the categories in every row of the group.
 
 ### Options
 
@@ -265,22 +294,19 @@ summary.on_target?(within: 0.5) # false
   scaling to group targets or to a total. Rows left out for want of an answer
   do not count: compare `raked_total` with `unweighted_total` to see how much
   of the group the figures cover.
-- A category with a target but no respondent has an entry, with shares of 0
-  and a gap of minus its target.
+- A category nobody is in can only have a target of 0, as weighting raises
+  otherwise: it has an entry, with shares of 0.
 - A category in the rows but without a target has no entry. Its rows are raked
   on the other variables and count in the shares, so the categories of its
   variable then fall short of their targets together.
 
-Raking can converge and still miss the targets, for three reasons:
+Raking can converge and still miss the targets, for two reasons:
 
 1. **The cap is too low.** Some weights sit at the cap (`max_weight` equals
    it). Raise the cap, or merge small categories.
-2. **A category with a target has no respondent.** Its entry has an
-   `unweighted` share of 0, and the other categories of its variable take its
-   share. Merge it with another category.
-3. **The targets contradict each other.** For instance `gender` asks for 60%
+2. **The targets contradict each other.** For instance `gender` asks for 60%
    of men while a combined `gender_age` variable has male categories adding up
-   to 40%. No weight is at the cap and every category has respondents, yet the
+   to 40%. No weight is at the cap, yet the
    variable raked last meets its targets and the other misses its own by 20
    points. Raising the cap or merging categories does not help: the targets
    themselves have to be fixed. The gem cannot tell that one variable is built
@@ -323,18 +349,14 @@ These follow weightipy.
 ### Differences from weightipy
 
 - The cap is exact by default (see above).
-- A category with a target but no respondent has its target shared among the
-  other categories of its variable, in proportion to theirs: with targets of
-  30, 40 and 30 and nobody in the last category, the first two are raked to
-  30/70 and 40/70. The targets of the variable so still add up to the number
-  of raked rows, and with `total: 1000` the weights add up to 1000. weightipy
-  skips the category and keeps the other targets, so its weights add up to
-  less (700 here), to a total that depends on which variable is raked last.
-  `fit` still compares with the targets as given, and `validate` still reports
-  the category as an error.
-- When no category of a variable has both a respondent and a target above 0,
-  there is nothing to share the targets among and weighting raises
-  `InvalidTargetsError`. weightipy returns weights close to 0.
+- A category with a target above 0 but no row to rake makes weighting raise
+  `EmptyCategoryError`, before any raking (see "Empty categories"). weightipy
+  skips the category and keeps the targets of the others: its weights then add
+  up to less than the number of rows (700 instead of 1000 with `total: 1000`
+  and an empty category at 30%), to a total that depends on which variable is
+  raked last.
+- `validate` looks for the categories without a row among the rows that would
+  be raked. weightipy looks in every row of the group.
 - Filters are hashes or blocks, not pandas query strings.
 - A group without a filter holds every row, also next to filtered groups.
   weightipy then drops the weights of the rows outside the filtered groups.

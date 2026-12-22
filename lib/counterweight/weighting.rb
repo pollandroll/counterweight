@@ -18,8 +18,7 @@ module Counterweight
 
     def result
       check_group_targets unless @group_targets.empty?
-      @weights = Array.new(@rows.size)
-      rakings = @groups.transform_values { rake(it) }
+      rakings = rake_groups
       fill_and_scale
 
       report = rakings.to_h { |name, raking| [name, summary(name, raking)] }
@@ -30,13 +29,37 @@ module Counterweight
 
     private
 
-    # Rakes the rows of a group and writes their weights at their place. A row
-    # in several groups ends with the weight of the last one.
-    def rake(group)
+    # { name => Raking }, once every group is known to have rows to rake in
+    # each category with a target.
+    def rake_groups
+      complete = check_empty_categories(@groups.transform_values { complete(it) })
+      @weights = Array.new(@rows.size)
+      @groups.to_h { |name, group| [name, rake(group, complete[name])] }
+    end
+
+    # The places of the rows of a group that are raked: those with an answer
+    # for every target variable.
+    def complete(group)
       check_columns(group)
       complete = @members[group.name].select { group.complete?(@rows[it]) }
       raise NoCompleteRowsError, no_complete_rows(group) if complete.empty?
 
+      complete
+    end
+
+    # Raking would skip a category nobody is in and keep the targets of the
+    # others, so the weights would add up to less than the number of rows.
+    # Every group is checked before any is raked, to report them all at once.
+    def check_empty_categories(complete)
+      empty = @groups.flat_map { |name, group| group.empty_categories(@rows.values_at(*complete[name])) }
+      raise EmptyCategoryError, empty if empty.any?
+
+      complete
+    end
+
+    # Rakes the complete rows of a group and writes their weights at their
+    # place. A row in several groups ends with the weight of the last one.
+    def rake(group, complete)
       raking = Raking.new(@rows.values_at(*complete), group.targets, **@raking_options).run
       complete.zip(raking.weights) { |index, weight| @weights[index] = weight }
       raking
