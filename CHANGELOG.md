@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 (2026-12-22)
 
 - `Result#weights_by(column)` returns the weights as a hash keyed by a column
   of the rows, such as an interview identifier. It raises `InvalidColumnError`
