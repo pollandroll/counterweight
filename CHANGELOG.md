@@ -11,6 +11,11 @@
 - Targets that do not add up to 100 now raise when they are set.
 - Line and branch coverage are measured with SimpleCov and held at 100% in CI.
 - `total:` scales the weights to a weighted total.
+- `Rim.from_h` builds a scheme from a hash of targets, plain or segmented,
+  given as counts or shares.
+- `Rim.from_rows` and `Rim.from_long_rows` derive the targets from reference
+  rows or from a table of totals; `Counterweight::Targets` returns them as a
+  hash.
 
 ## 0.1.0 (2026-12-21)
 

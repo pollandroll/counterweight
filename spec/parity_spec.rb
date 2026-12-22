@@ -1,6 +1,5 @@
 # Every fixture holds an input and what weightipy returned for it
-# (see script/generate_fixtures.py). weightipy caps with a slack, so the scheme
-# asks for the same.
+# (see script/generate_fixtures.py).
 RSpec.describe 'Parity with weightipy' do # rubocop:disable RSpec/DescribeClass
   report_readers = {
     'Total: unweighted' => :unweighted_total,
@@ -31,16 +30,7 @@ RSpec.describe 'Parity with weightipy' do # rubocop:disable RSpec/DescribeClass
     context "with #{fixture['name']}" do
       subject(:result) { Counterweight.weight(fixture['rows'], scheme) }
 
-      let(:scheme) do
-        params = fixture['rim_params'].transform_keys(&:to_sym)
-        scheme = Counterweight::Rim.new(cap_slack: Counterweight::WEIGHTIPY_CAP_SLACK, **params)
-        fixture['groups'].each do |group|
-          targets = group['targets'].map { |column, shares| { column => shares.to_h } }
-          scheme.add_group(group['name'], targets:, filter: group['filter'])
-        end
-        scheme.group_targets = fixture['group_targets'] || {}
-        scheme
-      end
+      let(:scheme) { FixtureScheme.build(fixture) }
 
       if expected['error']
         it 'raises as weightipy does' do
@@ -49,6 +39,13 @@ RSpec.describe 'Parity with weightipy' do # rubocop:disable RSpec/DescribeClass
       else
         it 'returns the same weights, to the last bit' do
           expect(result.weights).to eq(expected['weights'])
+        end
+      end
+
+      if expected['targets']
+        it 'derives the same targets from the reference data, to the last bit' do
+          expect(FixtureScheme.from_reference(Counterweight::Targets, fixture))
+            .to eq(FixtureScheme.targets(expected['targets']))
         end
       end
 
