@@ -60,10 +60,20 @@ RSpec.describe Counterweight::Rim, '#validate' do
                      .add_group('women', targets: { age: young_and_old }) { it[:gender] == 'f' }
     end
 
-    it 'checks each group on its own rows, and warns of a group without any' do
+    it 'checks each group on its own rows, and finds a group without any' do
       rows.delete_at(3)
 
-      expect(found).to eq([['others', nil, :empty_group, :warning], ['women', :age, :missing_in_rows, :error]])
+      expect(found).to eq([['others', nil, :empty_group, :error], ['women', :age, :missing_in_rows, :error]])
+    end
+
+    it 'still looks for the columns of a group without rows' do
+      scheme.add_group('others', filter: { gender: 'x' }, targets: { region: { 'north' => 100 } })
+
+      expect(found).to eq([['others', nil, :empty_group, :error], ['others', :region, :missing_column, :error]])
+    end
+
+    it 'refuses what weighting would refuse' do
+      expect { scheme.validate!(rows) }.to raise_error(Counterweight::ValidationError, /No row is in this group/)
     end
 
     it 'describes an issue about a whole group' do
