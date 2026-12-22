@@ -2,21 +2,28 @@
  "name": "already_on_target",
  "weightipy_version": "0.4.2",
  "rim_params": {},
- "targets": [
-  [
-   "gender",
-   [
+ "groups": [
+  {
+   "name": "group",
+   "filter": null,
+   "targets": [
     [
-     "male",
-     50.0
-    ],
-    [
-     "female",
-     50.0
+     "gender",
+     [
+      [
+       "male",
+       50.0
+      ],
+      [
+       "female",
+       50.0
+      ]
+     ]
     ]
    ]
-  ]
+  }
  ],
+ "group_targets": null,
  "rows": [
   {
    "id": 1,

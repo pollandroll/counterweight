@@ -37,25 +37,48 @@ def sample(seed, size, variables, missing=0.0):
     return rows
 
 
-def run(name, rows, targets, report=True, error=None, **rim_params):
-    """`error` names the failure weightipy is expected to end in, if any."""
+def query(where):
+    """The pandas query string for a fixture filter: {column: code or list of codes}."""
+    def term(column, value):
+        return f"`{column}` in {value!r}" if isinstance(value, list) else f"`{column}` == {value!r}"
+    return " and ".join(term(column, value) for column, value in where.items())
+
+
+def pairs(targets):
+    """Targets as lists of pairs: [[column, [[code, share], ...]], ...]."""
+    return [[column, [[code, share] for code, share in shares.items()]]
+            for target in targets for column, shares in target.items()]
+
+
+def run(name, rows, targets=None, groups=None, group_targets=None, report=True, error=None, **rim_params):
+    """One group named GROUP with `targets`, or `groups`: [(name, filter, targets), ...].
+
+    `error` names the failure weightipy is expected to end in, if any.
+    """
+    groups = groups or [(GROUP, None, targets)]
     scheme = wp.Rim("scheme", verbose=report, **rim_params)
     case = {
         "name": name,
         "weightipy_version": wp.__version__,
         "rim_params": rim_params,
-        "targets": [[column, [[code, share] for code, share in shares.items()]]
-                    for target in targets for column, shares in target.items()],
+        "groups": [{"name": group, "filter": where, "targets": pairs(targets)} for group, where, targets in groups],
+        "group_targets": group_targets,
         "rows": rows,
     }
     try:
         with contextlib.redirect_stdout(io.StringIO()):
-            scheme.set_targets(targets=targets, group_name=GROUP)
+            for group, where, targets in groups:
+                scheme.add_group(name=group, filter_def=query(where) if where else None, targets=targets)
+            if group_targets:
+                scheme.group_targets(group_targets)
             weighted = wp.weight_dataframe(df=pd.DataFrame(rows), scheme=scheme, weight_column="weight")
-            summary = scheme.report()[GROUP]["summary"].to_dict() if report else None
-        case["expected"] = {"weights": [float(w) for w in weighted["weight"]]}
+            summaries = scheme.report() if report else {}
+        # A row outside every group has no weight (NaN in weightipy).
+        case["expected"] = {"weights": [None if pd.isna(w) else float(w) for w in weighted["weight"]]}
         if report:
-            case["expected"]["report"] = {label: float(value) for label, value in summary.items()}
+            case["expected"]["report"] = {
+                group: {label: float(value) for label, value in entry["summary"].to_dict().items()}
+                for group, entry in summaries.items()}
         if error:
             raise AssertionError(f"{name}: weightipy was expected to fail ({error})")
     except AssertionError:
@@ -156,6 +179,61 @@ def main():
     run("error_all_rows_incomplete",
         [{"id": 1, "gender": "male"}, {"id": 2, "age": "18-34"}],
         [GENDER_TARGET, AGE_TARGET], error="no_complete_rows", cap=4.0)
+
+    group_cases()
+
+
+def group_cases():
+    people = {"gender": GENDER, "age": AGE, "region": REGION}
+    older = {"age": {"18-34": 20.0, "35-49": 30.0, "50+": 50.0}}
+    by_gender = [("men", {"gender": "male"}, [AGE_TARGET, REGION_TARGET]),
+                 ("women", {"gender": "female"}, [older, REGION_TARGET])]
+
+    run("groups_by_gender", sample(20, 400, people), groups=by_gender)
+
+    # Rows with no gender are in no group; rows with no age or region are in
+    # their group but not raked.
+    run("groups_missing_answers", sample(21, 400, people, missing=0.05), groups=by_gender, cap=3.0)
+
+    run("groups_partial_coverage", sample(22, 400, people),
+        groups=[("north", {"region": "north"}, [GENDER_TARGET, AGE_TARGET]),
+                ("south", {"region": "south"}, [GENDER_TARGET, older])])
+
+    run("groups_filter_on_several_codes", sample(23, 400, people),
+        groups=[("north_south", {"region": ["north", "south"]}, [GENDER_TARGET, AGE_TARGET]),
+                ("east_west", {"region": ["east", "west"]}, [GENDER_TARGET, older])])
+
+    run("groups_filter_on_two_columns", sample(24, 800, {**people, "panel": {"a": 50, "b": 50}}),
+        groups=[("young_men", {"gender": "male", "age": "18-34"}, [REGION_TARGET, {"panel": {"a": 40.0, "b": 60.0}}]),
+                ("young_women", {"gender": "female", "age": "18-34"},
+                 [REGION_TARGET, {"panel": {"a": 60.0, "b": 40.0}}])])
+
+    numbered = sample(25, 400, {"wave": {1: 50, 2: 50}, **INTEGER_CODES}, missing=0.03)
+    run("groups_integer_filter", numbered,
+        groups=[("wave_1", {"wave": 1}, INTEGER_TARGETS), ("wave_2", {"wave": 2}, INTEGER_TARGETS)], cap=4.0)
+
+    # The second group takes the rows both groups hold.
+    overlapping = [("men", {"gender": "male"}, [AGE_TARGET, REGION_TARGET]),
+                   ("north", {"region": "north"}, [GENDER_TARGET, AGE_TARGET])]
+    run("groups_overlapping", sample(26, 400, people), groups=overlapping)
+
+    run("group_targets", sample(27, 400, people), groups=by_gender, group_targets={"men": 49.0, "women": 51.0})
+    run("group_targets_as_fractions", sample(27, 400, people), groups=by_gender,
+        group_targets={"men": 0.3, "women": 0.7})
+    run("group_targets_missing_answers", sample(28, 400, people, missing=0.05), groups=by_gender,
+        group_targets={"men": 49.0, "women": 51.0}, cap=3.0)
+    run("group_targets_partial_coverage", sample(22, 400, people),
+        groups=[("north", {"region": "north"}, [GENDER_TARGET, AGE_TARGET]),
+                ("south", {"region": "south"}, [GENDER_TARGET, older])],
+        group_targets={"north": 60.0, "south": 40.0})
+
+    run("error_group_without_rows", sample(29, 100, people),
+        groups=[("men", {"gender": "male"}, [AGE_TARGET, REGION_TARGET]),
+                ("other", {"gender": "other"}, [AGE_TARGET, REGION_TARGET])], error="no_complete_rows")
+    run("error_group_targets_overlap", sample(26, 400, people), groups=overlapping,
+        group_targets={"men": 50.0, "north": 50.0}, error="invalid_group_targets")
+    run("error_group_targets_missing_group", sample(20, 400, people), groups=by_gender,
+        group_targets={"men": 100.0}, error="invalid_group_targets")
 
 
 if __name__ == "__main__":

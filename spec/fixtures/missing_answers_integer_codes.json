@@ -4,38 +4,45 @@
  "rim_params": {
   "cap": 4.0
  },
- "targets": [
-  [
-   "q1",
-   [
+ "groups": [
+  {
+   "name": "group",
+   "filter": null,
+   "targets": [
     [
-     1,
-     50.0
+     "q1",
+     [
+      [
+       1,
+       50.0
+      ],
+      [
+       2,
+       50.0
+      ]
+     ]
     ],
     [
-     2,
-     50.0
+     "q2",
+     [
+      [
+       10,
+       33.0
+      ],
+      [
+       20,
+       33.0
+      ],
+      [
+       30,
+       34.0
+      ]
+     ]
     ]
    ]
-  ],
-  [
-   "q2",
-   [
-    [
-     10,
-     33.0
-    ],
-    [
-     20,
-     33.0
-    ],
-    [
-     30,
-     34.0
-    ]
-   ]
-  ]
+  }
  ],
+ "group_targets": null,
  "rows": [
   {
    "id": 1,
@@ -1776,13 +1783,15 @@
    0.5841935376152733
   ],
   "report": {
-   "Total: unweighted": 300.0,
-   "Total: weighted": 300.0,
-   "Weighting efficiency": 76.95662670827909,
-   "Iterations required": 13.0,
-   "Minimum weight factor": 0.5841935376152733,
-   "Maximum weight factor": 2.5264147259408767,
-   "Weight factor ratio": 4.324619433918958
+   "group": {
+    "Total: unweighted": 300.0,
+    "Total: weighted": 300.0,
+    "Weighting efficiency": 76.95662670827909,
+    "Iterations required": 13.0,
+    "Minimum weight factor": 0.5841935376152733,
+    "Maximum weight factor": 2.5264147259408767,
+    "Weight factor ratio": 4.324619433918958
+   }
   }
  }
 }

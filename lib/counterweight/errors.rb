@@ -7,6 +7,10 @@ module Counterweight
   # weightipy needs a cap strictly above 1.
   class InvalidCapError < Error; end
 
-  # Every row misses an answer for at least one target variable.
+  # Every row, or every row of a group, misses an answer for at least one
+  # target variable.
   class NoCompleteRowsError < Error; end
+
+  # The group targets do not match the groups, or a row is in several groups.
+  class InvalidGroupTargetsError < Error; end
 end

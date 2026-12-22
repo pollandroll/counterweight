@@ -4,38 +4,45 @@
  "rim_params": {
   "cap": 4.0
  },
- "targets": [
-  [
-   "gender",
-   [
+ "groups": [
+  {
+   "name": "group",
+   "filter": null,
+   "targets": [
     [
-     "male",
-     49.0
+     "gender",
+     [
+      [
+       "male",
+       49.0
+      ],
+      [
+       "female",
+       51.0
+      ]
+     ]
     ],
     [
-     "female",
-     51.0
+     "age",
+     [
+      [
+       "18-34",
+       30.0
+      ],
+      [
+       "35-49",
+       40.0
+      ],
+      [
+       "50+",
+       30.0
+      ]
+     ]
     ]
    ]
-  ],
-  [
-   "age",
-   [
-    [
-     "18-34",
-     30.0
-    ],
-    [
-     "35-49",
-     40.0
-    ],
-    [
-     "50+",
-     30.0
-    ]
-   ]
-  ]
+  }
  ],
+ "group_targets": null,
  "rows": [
   {
    "id": 1,
@@ -2442,13 +2449,15 @@
    2.727189393939392
   ],
   "report": {
-   "Total: unweighted": 400.0,
-   "Total: weighted": 400.0,
-   "Weighting efficiency": 29.177420845727056,
-   "Iterations required": 97.0,
-   "Minimum weight factor": 6.666809251916249e-16,
-   "Maximum weight factor": 4.0001,
-   "Weight factor ratio": 6000021672811842.0
+   "group": {
+    "Total: unweighted": 400.0,
+    "Total: weighted": 400.0,
+    "Weighting efficiency": 29.177420845727056,
+    "Iterations required": 97.0,
+    "Minimum weight factor": 6.666809251916249e-16,
+    "Maximum weight factor": 4.0001,
+    "Weight factor ratio": 6000021672811842.0
+   }
   }
  }
 }

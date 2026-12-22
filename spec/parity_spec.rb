@@ -14,7 +14,8 @@ RSpec.describe 'Parity with weightipy' do # rubocop:disable RSpec/DescribeClass
   errors = {
     'invalid_targets' => Counterweight::InvalidTargetsError,
     'invalid_cap' => Counterweight::InvalidCapError,
-    'no_complete_rows' => Counterweight::NoCompleteRowsError
+    'no_complete_rows' => Counterweight::NoCompleteRowsError,
+    'invalid_group_targets' => Counterweight::InvalidGroupTargetsError
   }
   tolerance = 1e-9
 
@@ -31,10 +32,14 @@ RSpec.describe 'Parity with weightipy' do # rubocop:disable RSpec/DescribeClass
       subject(:result) { Counterweight.weight(fixture['rows'], scheme) }
 
       let(:scheme) do
-        targets = fixture['targets'].map { |column, shares| { column => shares.to_h } }
         params = fixture['rim_params'].transform_keys(&:to_sym)
-        Counterweight::Rim.new(cap_slack: Counterweight::WEIGHTIPY_CAP_SLACK, **params)
-                          .set_targets(targets, group_name: 'group')
+        scheme = Counterweight::Rim.new(cap_slack: Counterweight::WEIGHTIPY_CAP_SLACK, **params)
+        fixture['groups'].each do |group|
+          targets = group['targets'].map { |column, shares| { column => shares.to_h } }
+          scheme.add_group(group['name'], targets:, filter: group['filter'])
+        end
+        scheme.group_targets(fixture['group_targets']) if fixture['group_targets']
+        scheme
       end
 
       if expected['error']
@@ -47,10 +52,10 @@ RSpec.describe 'Parity with weightipy' do # rubocop:disable RSpec/DescribeClass
         end
       end
 
-      if expected['report']
-        it 'returns the same report' do
-          summary = result.report.fetch('group')
-          expected['report'].each do |label, reference|
+      expected['report']&.each do |group, figures|
+        it "returns the same report for the group #{group}" do
+          summary = result.report.fetch(group)
+          figures.each do |label, reference|
             actual = summary.public_send(report_readers.fetch(label))
             expect(actual).to be_within(tolerance * [1.0, reference.abs].max).of(reference), label
           end

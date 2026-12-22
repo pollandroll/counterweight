@@ -2,38 +2,45 @@
  "name": "skewed_without_cap",
  "weightipy_version": "0.4.2",
  "rim_params": {},
- "targets": [
-  [
-   "gender",
-   [
+ "groups": [
+  {
+   "name": "group",
+   "filter": null,
+   "targets": [
     [
-     "male",
-     49.0
+     "gender",
+     [
+      [
+       "male",
+       49.0
+      ],
+      [
+       "female",
+       51.0
+      ]
+     ]
     ],
     [
-     "female",
-     51.0
+     "age",
+     [
+      [
+       "18-34",
+       30.0
+      ],
+      [
+       "35-49",
+       40.0
+      ],
+      [
+       "50+",
+       30.0
+      ]
+     ]
     ]
    ]
-  ],
-  [
-   "age",
-   [
-    [
-     "18-34",
-     30.0
-    ],
-    [
-     "35-49",
-     40.0
-    ],
-    [
-     "50+",
-     30.0
-    ]
-   ]
-  ]
+  }
  ],
+ "group_targets": null,
  "rows": [
   {
    "id": 1,
@@ -2440,13 +2447,15 @@
    1.6132835487700268
   ],
   "report": {
-   "Total: unweighted": 400.0,
-   "Total: weighted": 400.0,
-   "Weighting efficiency": 12.639267082220682,
-   "Iterations required": 19.0,
-   "Minimum weight factor": 0.1964745454666646,
-   "Maximum weight factor": 21.3232781010053,
-   "Weight factor ratio": 108.52946904831076
+   "group": {
+    "Total: unweighted": 400.0,
+    "Total: weighted": 400.0,
+    "Weighting efficiency": 12.639267082220682,
+    "Iterations required": 19.0,
+    "Minimum weight factor": 0.1964745454666646,
+    "Maximum weight factor": 21.3232781010053,
+    "Weight factor ratio": 108.52946904831076
+   }
   }
  }
 }
