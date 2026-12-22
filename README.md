@@ -50,6 +50,27 @@ result.summary.converged?  # true
 Targets are shares in percent and must add up to 100 for each variable.
 Variables are raked in the order given.
 
+### Weights by row identifier
+
+Rows can carry columns the scheme does not use, such as an identifier.
+`weights_by` returns the weights as a hash keyed by such a column:
+
+```ruby
+result.weights_by(:id)  # { 1 => 0.6, 2 => 0.76, 3 => 0.6, 4 => 2.04 }
+```
+
+The result keeps the rows it was computed from, so sorting or filtering your
+array afterwards does not shift the weights. `weights_by` raises
+`InvalidColumnError` when a row has no value for the column, or when several
+rows hold the same one. A row in no group is kept, with a weight of `nil`. As
+for a code, `501.0` and `501` are the same value, and the key is the integer.
+
+The rows are for `weights_by` alone. So that respondents' answers do not end
+up in logs or in a cache, the result has no reader for them and leaves them
+out of `inspect`, `to_h`, `==`, Marshal and YAML. A result that was dumped and
+loaded again, or copied with `with`, has lost them: call `weights_by` before
+caching, and cache the hash.
+
 ### Groups and filters
 
 A scheme can hold several groups, each with its own filter and targets. Each
