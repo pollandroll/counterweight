@@ -38,7 +38,7 @@ RSpec.describe 'Parity with weightipy' do # rubocop:disable RSpec/DescribeClass
           targets = group['targets'].map { |column, shares| { column => shares.to_h } }
           scheme.add_group(group['name'], targets:, filter: group['filter'])
         end
-        scheme.group_targets(fixture['group_targets']) if fixture['group_targets']
+        scheme.group_targets = fixture['group_targets'] || {}
         scheme
       end
 

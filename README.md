@@ -72,11 +72,11 @@ A filter is one of:
 A row in no group gets no weight: `result.weights` holds `nil` for it. A row in
 several groups takes its weight from the last one.
 
-`group_targets` sets the share of the weighted total each group should hold.
+`group_targets=` sets the share of the weighted total each group should hold.
 Each group is rescaled as a whole, so the balance reached inside it is kept.
 
 ```ruby
-scheme.group_targets('men' => 49, 'women' => 51)
+scheme.group_targets = { 'men' => 49, 'women' => 51 }
 ```
 
 Shares are percentages adding up to 100, or fractions adding up to 1. Every

@@ -104,14 +104,14 @@ RSpec.describe Counterweight::Rim, '#add_group' do
     end
 
     it 'cannot scale the groups to targets' do
-      scheme.group_targets('men' => 40, 'women' => 30, 'young' => 30)
+      scheme.group_targets = { 'men' => 40, 'women' => 30, 'young' => 30 }
 
       expect { result }.to raise_error(Counterweight::InvalidGroupTargetsError, /one group at most/)
     end
   end
 
-  describe '#group_targets' do
-    before { scheme.group_targets('men' => 30, 'women' => 70) }
+  describe '#group_targets=' do
+    before { scheme.group_targets = { 'men' => 30, 'women' => 70 } }
 
     it 'gives each group its share of the weighted total' do
       expect(result.report.transform_values { it.weighted_total.round(9) }).to eq('men' => 2.1, 'women' => 4.9)
@@ -122,18 +122,33 @@ RSpec.describe Counterweight::Rim, '#add_group' do
     end
 
     it 'reads shares that are all under 1 as fractions' do
-      fractions = scheme.dup.group_targets('men' => 0.3, 'women' => 0.7).weight(rows)
+      fractions = scheme.dup.tap { it.group_targets = { 'men' => 0.3, 'women' => 0.7 } }
 
-      expect(fractions.weights).to eq(result.weights)
+      expect(fractions.weight(rows).weights).to eq(result.weights)
+    end
+
+    it 'reads back the shares as they were set' do
+      expect(scheme.group_targets).to eq('men' => 30, 'women' => 70)
+    end
+
+    it 'keeps the shares it had when new ones are refused' do
+      expect { scheme.group_targets = { 'men' => 30, 'women' => 30 } }
+        .to raise_error(Counterweight::InvalidGroupTargetsError).and(not_change { scheme.group_targets })
+    end
+
+    it 'leaves the groups at their own size once the shares are emptied' do
+      scheme.group_targets = {}
+
+      expect(result.report.transform_values(&:weighted_total)).to eq('men' => 4.0, 'women' => 3.0)
     end
 
     it 'refuses shares that add up to neither 100 nor 1' do
-      expect { scheme.group_targets('men' => 30, 'women' => 30) }
+      expect { scheme.group_targets = { 'men' => 30, 'women' => 30 } }
         .to raise_error(Counterweight::InvalidGroupTargetsError, /add up to 60/)
     end
 
     it 'needs a share for every group' do
-      scheme.group_targets('men' => 100)
+      scheme.group_targets = { 'men' => 100 }
 
       expect { result }.to raise_error(Counterweight::InvalidGroupTargetsError, /every group/)
     end

@@ -5,7 +5,9 @@ module Counterweight
     # The name of the group of a scheme that names none, as in weightipy.
     DEFAULT_GROUP = '_default_name_'.freeze
 
-    attr_reader :name, :max_iterations, :convcrit, :cap, :cap_slack, :groups
+    # group_targets: the share of the weighted total each group should hold,
+    # as set; empty when the groups are left at their own size.
+    attr_reader :name, :max_iterations, :convcrit, :cap, :cap_slack, :groups, :group_targets
 
     # name: optional label for the scheme.
     # cap: maximum weight, strictly above 1; 0 for none.
@@ -50,16 +52,12 @@ module Counterweight
       self
     end
 
-    # The share of the weighted total each group should hold:
-    # { group name => share }, as percentages adding up to 100 or as fractions
-    # adding up to 1.
-    def group_targets(shares)
-      sum = shares.values.sum
-      divisor = [1.0, 100.0].find { (sum - it).abs <= Group::TARGET_SUM_TOLERANCE * it / 100 }
-      raise InvalidGroupTargetsError, "Group targets add up to #{sum}, not to 100 or to 1." unless divisor
-
-      @group_targets = shares.transform_values { it / divisor }
-      self
+    # shares: { group name => share }, as percentages adding up to 100 or as
+    # fractions adding up to 1. An empty hash leaves the groups at their own
+    # size.
+    def group_targets=(shares)
+      group_share_divisor(shares) unless shares.empty?
+      @group_targets = shares.dup
     end
 
     # rows: an array of hashes holding one key per target column.
@@ -70,10 +68,23 @@ module Counterweight
     def weight(rows)
       raise InvalidTargetsError, 'The scheme has no targets.' if groups.empty?
 
-      Weighting.new(rows, groups, @group_targets, max_iterations:, convcrit:, cap:, cap_slack:).result
+      Weighting.new(rows, groups, group_fractions, max_iterations:, convcrit:, cap:, cap_slack:).result
     end
 
     private
+
+    def group_share_divisor(shares)
+      sum = shares.values.sum
+      divisor = [1.0, 100.0].find { (sum - it).abs <= Group::TARGET_SUM_TOLERANCE * it / 100 }
+      divisor || raise(InvalidGroupTargetsError, "Group targets add up to #{sum}, not to 100 or to 1.")
+    end
+
+    def group_fractions
+      return {} if group_targets.empty?
+
+      divisor = group_share_divisor(group_targets)
+      group_targets.transform_values { it / divisor }
+    end
 
     def named_group(name)
       groups.fetch(name) { raise ArgumentError, 'The scheme has several groups: give the name of one as group_name.' }

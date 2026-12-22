@@ -5,7 +5,7 @@
 - Groups: `Rim#add_group` gives a set of rows its own targets, selected by a
   filter (a hash of column => code(s), or a block). Rows in no group get a
   weight of `nil`.
-- `Rim#group_targets` scales the groups to shares of the weighted total.
+- `Rim#group_targets=` scales the groups to shares of the weighted total.
 - `Counterweight.weighting_efficiency` leaves out rows without a weight.
 - `Rim#groups` replaces the `group_name` and `targets` readers.
 - Targets that do not add up to 100 now raise when they are set.
