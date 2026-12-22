@@ -30,7 +30,7 @@ RSpec.describe Counterweight::Rim, '#validate' do
 
     expect(issues.map(&:to_h)).to eq(
       [{ group: '_default_name_', variable: :gender, type: :missing_in_rows, severity: :error,
-         details: 'Categories with a target but no row: "f".' }]
+         details: 'Categories with a target but no row to rake: "f".' }]
     )
   end
 

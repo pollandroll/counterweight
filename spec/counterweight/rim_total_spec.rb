@@ -32,12 +32,6 @@ RSpec.describe Counterweight::Rim, '#total' do
     expect(scheme.weight(rows).weights.map { it&.round(6) }).to eq([6.666667, 6.666667, 6.666667, 20.0, *Array.new(4)])
   end
 
-  it 'falls short of the total by the share of a category nobody is in' do
-    scheme.set_targets({ age: { 'young' => 35, 'old' => 35, 'ageless' => 30 } })
-
-    expect(result.weights.compact.sum - 1).to be_within(1e-9).of(49)
-  end
-
   it 'refuses a negative total' do
     expect { described_class.new(total: -1) }.to raise_error(ArgumentError, /negative/)
   end

@@ -17,8 +17,10 @@ module Counterweight
     # targets: [[column, { code => share in percent }], ...]
     # cap: 0 for none.
     def initialize(rows, targets, max_iterations:, convcrit:, cap:, cap_slack:)
+      @rows = rows
+      @targets = targets
       @size = rows.size
-      @cells = cells(rows, targets)
+      @cells = cells
       @max_iterations = max_iterations
       @convcrit = convcrit.to_f
       @cap = cap.to_f
@@ -37,6 +39,11 @@ module Counterweight
       iterations < @max_iterations && @change <= CONVERGED_BELOW
     end
 
+    # How each category with a target ends up against it, once raked.
+    def fit
+      CategoryFit.all(@rows, @targets, @weights)
+    end
+
     # Integer-valued floats and integers are the same code: 680.0 matches 680.
     def self.normalize(code)
       return code unless code.is_a?(Float)
@@ -45,12 +52,17 @@ module Counterweight
       code.finite? && code == code.floor ? code.to_i : code
     end
 
+    # The places of the rows in each category of a column: { code => indices }.
+    def self.indices_by_code(rows, column)
+      rows.each_index.group_by { normalize(rows[it][column]) }
+    end
+
     private
 
     # One [row indices, target count] pair per category that has respondents.
-    def cells(rows, targets)
-      targets.flat_map do |column, shares|
-        indices_by_code = rows.each_index.group_by { self.class.normalize(rows[it][column]) }
+    def cells
+      @targets.flat_map do |column, shares|
+        indices_by_code = self.class.indices_by_code(@rows, column)
 
         shares.filter_map do |code, share|
           indices = indices_by_code[code]

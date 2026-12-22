@@ -1,5 +1,6 @@
 require_relative 'counterweight/version'
 require_relative 'counterweight/errors'
+require_relative 'counterweight/category_fit'
 require_relative 'counterweight/summary'
 require_relative 'counterweight/result'
 require_relative 'counterweight/raking'

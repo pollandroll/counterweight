@@ -55,6 +55,7 @@
    "345": 679
   }
  ],
+ "counterweight_error": "empty_category",
  "expected": {
   "weights": [
    0.6,
