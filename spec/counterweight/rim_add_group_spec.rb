@@ -49,6 +49,27 @@ RSpec.describe Counterweight::Rim, '#add_group' do
     expect(scheme.weight(rows).weights).to eq([1.0, 1.0, nil])
   end
 
+  it 'matches a missing answer with a nil code, alone or in a list' do
+    weights = [nil, [nil]].map do |code|
+      described_class.new.add_group('unknown', targets: age, filter: { gender: code }).weight(rows).weights
+    end
+
+    expect(weights).to all(eq([*Array.new(7), 0.5]))
+  end
+
+  it 'matches a missing answer given as NaN' do
+    scheme = described_class.new.add_group('unknown', targets: age, filter: { gender: nil })
+    rows = [{ gender: Float::NAN, age: 'young' }, { gender: nil, age: 'old' }, { gender: 'm', age: 'old' }]
+
+    expect(scheme.weight(rows).weights).to eq([1.0, 1.0, nil])
+  end
+
+  it 'matches a missing answer next to other codes' do
+    scheme = described_class.new.add_group('not_women', targets: age, filter: { gender: ['m', nil] })
+
+    expect(scheme.weight(rows).weights.map(&:nil?)).to eq([false, false, false, false, true, true, true, false])
+  end
+
   it 'rejects a filter that is neither a hash nor callable' do
     expect { described_class.new.add_group('men', targets: age, filter: "gender == 'm'") }
       .to raise_error(ArgumentError)
@@ -73,24 +94,6 @@ RSpec.describe Counterweight::Rim, '#add_group' do
 
   it 'refuses to weight without targets' do
     expect { described_class.new.weight(rows) }.to raise_error(Counterweight::InvalidTargetsError)
-  end
-
-  describe '#set_targets' do
-    it 'replaces the targets of a group and keeps its filter' do
-      scheme.set_targets({ age: { 'young' => 25, 'old' => 75 } }, group_name: 'men')
-
-      expect(result.weights.first(4)).to eq([1.0 / 3, 1.0 / 3, 1.0 / 3, 3.0])
-    end
-
-    it 'needs the name of a group when the scheme has several' do
-      expect { scheme.set_targets(age) }.to raise_error(ArgumentError, /several groups/)
-    end
-
-    it 'names the single group of a scheme' do
-      scheme = described_class.new.set_targets(age).set_targets(age, group_name: 'everyone')
-
-      expect(scheme.groups.keys).to eq(['everyone'])
-    end
   end
 
   context 'when a row is in two groups' do

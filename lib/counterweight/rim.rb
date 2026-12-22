@@ -34,8 +34,12 @@ module Counterweight
     # targets.
     def set_targets(targets, group_name: nil)
       existing = groups.size > 1 ? named_group(group_name) : groups.each_value.first
-      groups.delete(existing.name) if existing
-      add_group(group_name || existing&.name || DEFAULT_GROUP, targets:, filter: existing&.filter)
+      name = group_name || existing&.name || DEFAULT_GROUP
+      group = Group.new(name, targets:, filter: existing&.filter)
+      # Only a scheme's sole group can change name, so no other group moves.
+      groups.clear unless existing&.name == name
+      groups[name] = group
+      self
     end
 
     # Adds a group, or replaces the one of that name. See Group for the shapes

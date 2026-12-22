@@ -8,7 +8,8 @@ module Counterweight
     attr_reader :name, :filter, :targets, :columns
 
     # filter: nil for every row, { column => code or array of codes } for the
-    # rows that match on every column, or anything answering #call(row).
+    # rows that match on every column (a nil code matches a missing answer),
+    # or anything answering #call(row).
     # targets: { column => { code => share in percent } }, or an array of such
     # hashes. Variables are raked in the order given.
     def initialize(name, targets:, filter: nil)
@@ -31,7 +32,7 @@ module Counterweight
     private
 
     def codes(given)
-      Array(given).map { Raking.normalize(it) }.uniq
+      (given.is_a?(Array) ? given : [given]).map { Raking.normalize(it) }.uniq
     end
 
     def check_filter
