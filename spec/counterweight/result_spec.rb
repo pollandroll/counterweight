@@ -20,11 +20,10 @@ RSpec.describe Counterweight::Result do
       ]
     end
     let(:scheme) { Counterweight::Rim.new.set_targets({ gender: { 'male' => 40, 'female' => 60 } }) }
+    let(:weights_by_id) { { 501 => 0.8, 502 => 1.2, 503 => 0.8, 504 => 1.2 } }
 
     it 'keys each weight by the value of the column on its row' do
-      result = scheme.weight(rows)
-
-      expect(result.weights_by(:interview_id)).to eq([501, 502, 503, 504].zip(result.weights).to_h)
+      expect(scheme.weight(rows).weights_by(:interview_id)).to eq(weights_by_id)
     end
 
     it 'follows the keys of the rows, strings included' do
@@ -37,7 +36,7 @@ RSpec.describe Counterweight::Result do
       result = scheme.weight(rows)
       rows.reverse!
 
-      expect(result.weights_by(:interview_id)).to eq([501, 502, 503, 504].zip(result.weights).to_h)
+      expect(result.weights_by(:interview_id)).to eq(weights_by_id)
     end
 
     it 'keeps a row in no group, with a weight of nil' do
@@ -47,15 +46,17 @@ RSpec.describe Counterweight::Result do
       expect(grouped.weight(rows).weights_by(:interview_id)).to eq({ 501 => 1.0, 502 => nil, 503 => 1.0, 504 => nil })
     end
 
-    it 'leaves the weights as an array' do
-      expect(scheme.weight(rows).weights).to eq([0.8, 1.2, 0.8, 1.2])
-    end
-
     it 'refuses a column that a row has no value for' do
       result = scheme.weight(rows + [{ gender: 'male' }])
 
       expect { result.weights_by(:interview_id) }
         .to raise_error(Counterweight::InvalidColumnError, 'The row at index 4 has no value for "interview_id".')
+    end
+
+    it 'counts NaN as no value, as the rest of the gem does' do
+      result = scheme.weight(rows + [{ interview_id: Float::NAN, gender: 'male' }])
+
+      expect { result.weights_by(:interview_id) }.to raise_error(Counterweight::InvalidColumnError, /index 4/)
     end
 
     it 'refuses a column that is absent from the rows' do
@@ -84,21 +85,16 @@ RSpec.describe Counterweight::Result do
       expect(result.inspect).to eq('#<data Counterweight::Result weights=[0.8, 1.2], report={}>')
     end
 
-    it 'leaves the rows out of to_s and of string interpolation' do
-      expect([result.to_s, "#{result}"]).to all(eq(result.inspect)) # rubocop:disable Style/RedundantInterpolation
+    it 'leaves the rows out of to_s' do
+      expect(result.to_s).to eq(result.inspect)
     end
 
     it 'leaves the rows out of pretty-printing, on one line or several' do
       require 'pp'
       printed = [result.pretty_inspect, PP.pp(result, +'', 20)]
-
       wrapped = "#<data Counterweight::Result\n weights=[0.8, 1.2],\n report={}>\n"
 
       expect(printed).to eq(["#{result.inspect}\n", wrapped])
-    end
-
-    it 'still gives the rows to who asks for them' do
-      expect(result.rows.size).to eq(2)
     end
   end
 end

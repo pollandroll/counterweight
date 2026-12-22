@@ -19,8 +19,7 @@ module Counterweight
       raise Error, 'This result does not hold the rows it was computed from.' if rows.nil?
 
       rows.each_with_index.with_object({}) do |(row, index), by_value|
-        value = row[column]
-        raise InvalidColumnError, %(The row at index #{index} has no value for "#{column}".) if value.nil?
+        value = identifier(row, column, index)
         raise InvalidColumnError, %(Several rows hold #{value.inspect} for "#{column}".) if by_value.key?(value)
 
         by_value[value] = weights[index]
@@ -43,6 +42,16 @@ module Counterweight
         printer.text('report=')
         printer.pp(report)
       end
+    end
+
+    private
+
+    # What identifies a row. As for an answer, nil and NaN are no value.
+    def identifier(row, column, index)
+      value = row[column]
+      return value unless Raking.normalize(value).nil?
+
+      raise InvalidColumnError, %(The row at index #{index} has no value for "#{column}".)
     end
   end
 end
