@@ -20,8 +20,7 @@ module Counterweight
       check_group_targets unless @group_targets.empty?
       @weights = Array.new(@rows.size)
       rakings = @groups.transform_values { rake(it) }
-      fill_unraked
-      scale
+      fill_and_scale
 
       Result.new(weights: @weights, report: rakings.to_h { |name, raking| [name, summary(name, raking)] })
     end
@@ -54,11 +53,12 @@ module Counterweight
       raking
     end
 
-    # The rows of a group that were not raked, for want of an answer, get a
-    # weight of 1.
-    def fill_unraked
-      @raked = @weights.each_index.select { @weights[it] }
+    # A total alone scales the raked rows only, so it comes before the rows
+    # that were not raked, for want of an answer, get their weight of 1.
+    def fill_and_scale
+      scale_to_total if @total.positive? && @group_targets.empty?
       @members.each_value { |indices| indices.each { @weights[it] ||= 1.0 } }
+      scale_groups unless @group_targets.empty?
     end
 
     def check_columns(group)
@@ -80,14 +80,6 @@ module Counterweight
       raise InvalidGroupTargetsError, 'Group targets need every row to be in one group at most.'
     end
 
-    def scale
-      if @group_targets.any?
-        scale_groups
-      elsif @total.positive?
-        scale_to_total
-      end
-    end
-
     # Rescales each group so that it holds its share of the weighted total:
     # the total asked for, or else the number of rows in a group.
     def scale_groups
@@ -98,11 +90,12 @@ module Counterweight
       end
     end
 
-    # Rescales the raked rows so that they add up to the total. As in
-    # weightipy, the rows that were not raked keep their weight of 1.
+    # Rescales the raked rows, the only ones with a weight so far, so that
+    # they add up to the total. As in weightipy, the rows that were not raked
+    # then keep their weight of 1.
     def scale_to_total
-      scale = @raked.size / @total.to_f
-      @raked.each { @weights[it] /= scale }
+      scale = @weights.count { it } / @total.to_f
+      @weights.map! { it && (it / scale) }
     end
 
     # As in weightipy, the totals cover every row of the group, as finally
