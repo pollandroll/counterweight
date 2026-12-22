@@ -5,7 +5,8 @@
 - `Result#weights_by(column)` returns the weights as a hash keyed by a column
   of the rows, such as an interview identifier. It raises `InvalidColumnError`
   when a row has no value for the column or when several rows hold the same
-  one. The result now keeps the rows it was computed from, in `Result#rows`.
+  one. The result now keeps the rows it was computed from, in `Result#rows`,
+  and leaves them out of `inspect`, `to_s` and pretty-printing.
 
 ## 0.2.0 (2026-12-22)
 

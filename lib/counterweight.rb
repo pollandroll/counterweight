@@ -42,6 +42,24 @@ module Counterweight
         by_value[value] = weights[index]
       end
     end
+
+    # The rows are left out of every printed form, so that respondents'
+    # answers do not end up in logs or error reports.
+    def inspect
+      "#<data #{self.class.name} weights=#{weights.inspect}, report=#{report.inspect}>"
+    end
+    alias_method :to_s, :inspect
+
+    def pretty_print(printer)
+      printer.group(1, "#<data #{self.class.name}", '>') do
+        printer.breakable
+        printer.text('weights=')
+        printer.pp(weights)
+        printer.comma_breakable
+        printer.text('report=')
+        printer.pp(report)
+      end
+    end
   end
 
   # Weight rows (an array of hashes) with a Rim scheme.

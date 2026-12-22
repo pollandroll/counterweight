@@ -75,4 +75,30 @@ RSpec.describe Counterweight::Result do
       expect { result.weights_by(:id) }.to raise_error(Counterweight::Error, /does not hold the rows/)
     end
   end
+
+  describe 'printing' do
+    let(:rows) { [{ id: 1, gender: 'male' }, { id: 2, gender: 'female' }] }
+    let(:result) { described_class.new(weights: [0.8, 1.2], report: {}, rows:) }
+
+    it 'leaves the rows out of inspect' do
+      expect(result.inspect).to eq('#<data Counterweight::Result weights=[0.8, 1.2], report={}>')
+    end
+
+    it 'leaves the rows out of to_s and of string interpolation' do
+      expect([result.to_s, "#{result}"]).to all(eq(result.inspect)) # rubocop:disable Style/RedundantInterpolation
+    end
+
+    it 'leaves the rows out of pretty-printing, on one line or several' do
+      require 'pp'
+      printed = [result.pretty_inspect, PP.pp(result, +'', 20)]
+
+      wrapped = "#<data Counterweight::Result\n weights=[0.8, 1.2],\n report={}>\n"
+
+      expect(printed).to eq(["#{result.inspect}\n", wrapped])
+    end
+
+    it 'still gives the rows to who asks for them' do
+      expect(result.rows.size).to eq(2)
+    end
+  end
 end

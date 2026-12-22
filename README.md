@@ -64,6 +64,9 @@ array afterwards does not shift the weights. `weights_by` raises
 `InvalidColumnError` when a row has no value for the column, or when several
 rows hold the same one. A row in no group is kept, with a weight of `nil`.
 
+The rows are left out of `inspect`, `to_s` and pretty-printing, so that
+respondents' answers do not end up in logs. `result.to_h` still holds them.
+
 ### Groups and filters
 
 A scheme can hold several groups, each with its own filter and targets. Each
