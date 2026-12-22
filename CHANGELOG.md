@@ -9,6 +9,7 @@
 - `Counterweight.weighting_efficiency` leaves out rows without a weight.
 - `Rim#groups` replaces the `group_name` and `targets` readers.
 - Targets that do not add up to 100 now raise when they are set.
+- Line and branch coverage are measured with SimpleCov and held at 100% in CI.
 
 ## 0.1.0 (2026-12-21)
 

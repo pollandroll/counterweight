@@ -25,8 +25,6 @@ module Counterweight
     def run
       @weights = Array.new(@size, 1.0)
       @iterations = iterate
-      # Kept from weightipy; no reference case produces a weight of exactly 0.
-      @weights.map! { it.zero? ? 1.0 : it }
       self
     end
 
