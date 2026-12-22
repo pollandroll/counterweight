@@ -32,9 +32,9 @@ RSpec.describe 'Parity with weightipy' do # rubocop:disable RSpec/DescribeClass
 
       let(:scheme) { FixtureScheme.build(fixture) }
 
-      if fixture['counterweight_error']
+      if (error = fixture['counterweight_error'])
         it 'raises where weightipy returns weights' do
-          expect { result }.to raise_error(errors.fetch(fixture['counterweight_error']))
+          expect { result }.to raise_error(errors.fetch(error))
         end
 
         next

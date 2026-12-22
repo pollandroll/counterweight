@@ -35,12 +35,13 @@ RSpec.describe Counterweight::Rim do
     expect(refused).to eq([[described_class::DEFAULT_GROUP, :age, 'old']])
   end
 
-  { 'when its variable is raked first' => {}, 'with a cap' => { cap: 2 }, 'with a total' => { total: 1000 } }
-    .each do |circumstance, options|
-    it "raises #{circumstance}" do
-      scheme = described_class.new(**options).set_targets(options.empty? ? [age, gender] : targets)
+  it 'raises when its variable is raked first' do
+    expect(refused(described_class.new.set_targets([age, gender])).map(&:last)).to eq(['old'])
+  end
 
-      expect(refused(scheme).map(&:last)).to eq(['old'])
+  { 'a cap' => { cap: 2 }, 'a total' => { total: 1000 } }.each do |option, options|
+    it "raises with #{option}" do
+      expect(refused(described_class.new(**options).set_targets(targets)).map(&:last)).to eq(['old'])
     end
   end
 

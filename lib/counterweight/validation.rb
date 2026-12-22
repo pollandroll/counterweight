@@ -43,36 +43,38 @@ module Counterweight
     def group_issues(group)
       members = @rows.values_at(*@selection.indices(group.filter))
       empty = members.empty? ? [issue(group, nil, :empty_group, 'No row is in this group.')] : []
-      @empty = empty_categories(group, members)
+      without_rows = empty_categories(group, members)
 
       empty + group.targets.flat_map do |column, shares|
-        variable_issues(column, shares, members).map { |type, details| issue(group, column, type, details) }
+        found = variable_issues(column, shares, members, without_rows.fetch(column, []))
+        found.map { |type, details| issue(group, column, type, details) }
       end
     end
 
     # { type => details } for one target variable of a group.
-    def variable_issues(column, shares, members)
+    # without_rows: its categories with a target but no row to rake.
+    def variable_issues(column, shares, members, without_rows)
       return { missing_column: 'The rows have no such column.' } unless @selection.column?(column)
 
-      members.empty? ? {} : answer_issues(column, shares, members)
+      members.empty? ? {} : answer_issues(column, shares, members, without_rows)
     end
 
-    def answer_issues(column, shares, members)
+    def answer_issues(column, shares, members, without_rows)
       counts = members.map { Raking.normalize(it[column]) }.tally
       answers = counts.keys.compact
       {
         missing_answers: missing_answers(counts.fetch(nil, 0)),
-        missing_in_rows: codes('Categories with a target but no row to rake', @empty.fetch(column, [])),
+        missing_in_rows: codes('Categories with a target but no row to rake', without_rows),
         missing_in_scheme: codes('Categories in the rows but without a target', answers - shares.keys)
       }.compact
     end
 
     # { column => codes } of the categories weighting would refuse: those with
     # a target above 0 that none of the rows to rake is in. When no row can be
-    # raked at all, weighting fails for that instead, and the categories are
-    # looked for in every row.
+    # raked at all, for want of answers or of a column, weighting fails for
+    # that instead, and the categories are looked for in every row.
     def empty_categories(group, members)
-      raked = group.complete(members)
+      raked = members.select { group.complete?(it) }
       group.empty_categories(raked.empty? ? members : raked).group_by(&:variable).transform_values { it.map(&:code) }
     end
 

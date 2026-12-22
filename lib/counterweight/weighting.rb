@@ -32,14 +32,15 @@ module Counterweight
     # { name => Raking }, once every group is known to have rows to rake in
     # each category with a target.
     def rake_groups
-      complete = check_empty_categories(@groups.transform_values { complete(it) })
+      complete = @groups.transform_values { complete_indices(it) }
+      check_empty_categories(complete)
       @weights = Array.new(@rows.size)
       @groups.to_h { |name, group| [name, rake(group, complete[name])] }
     end
 
     # The places of the rows of a group that are raked: those with an answer
     # for every target variable.
-    def complete(group)
+    def complete_indices(group)
       check_columns(group)
       complete = @members[group.name].select { group.complete?(@rows[it]) }
       raise NoCompleteRowsError, no_complete_rows(group) if complete.empty?
@@ -53,8 +54,6 @@ module Counterweight
     def check_empty_categories(complete)
       empty = @groups.flat_map { |name, group| group.empty_categories(@rows.values_at(*complete[name])) }
       raise EmptyCategoryError, empty if empty.any?
-
-      complete
     end
 
     # Rakes the complete rows of a group and writes their weights at their
