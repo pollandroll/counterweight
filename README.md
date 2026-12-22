@@ -9,9 +9,8 @@ It is a Ruby port of [weightipy](https://github.com/kaitumisuuringute-keskus/Wei
 0.4.2 and is checked against it: on every reference case, in its
 weightipy-compatible mode, the weights are identical to the last bit.
 
-> **Status: early.** This version covers a single group of targets with an
-> optional weight cap. Filtered groups, group targets, scheme builders and
-> validation from weightipy are not ported yet.
+> **Status: early.** Raking, the weight cap, filtered groups and group targets
+> are ported. weightipy's `total`, scheme builders and validation are not yet.
 
 ## Installation
 
@@ -49,6 +48,44 @@ result.summary.converged?  # true
 Targets are shares in percent and must add up to 100 for each variable.
 Variables are raked in the order given.
 
+### Groups and filters
+
+A scheme can hold several groups, each with its own filter and targets. Each
+group is raked on its own rows.
+
+```ruby
+scheme = Counterweight::Rim.new(cap: 4)
+scheme.add_group('men', filter: { gender: 'male' }, targets: { age: { '18-34' => 30, '35+' => 70 } })
+scheme.add_group('women', filter: { gender: 'female' }, targets: { age: { '18-34' => 25, '35+' => 75 } })
+
+result = scheme.weight(rows)
+result.report['men'].efficiency
+```
+
+A filter is one of:
+
+- a hash, `{ column => code }` or `{ column => [codes] }`: the rows that match
+  on every column;
+- a block, or anything that answers `call(row)`:
+  `scheme.add_group('adults', targets: ...) { it[:age] >= 18 }`.
+
+A row in no group gets no weight: `result.weights` holds `nil` for it. A row in
+several groups takes its weight from the last one.
+
+`group_targets=` sets the share of the weighted total each group should hold.
+Each group is rescaled as a whole, so the balance reached inside it is kept.
+
+```ruby
+scheme.group_targets = { 'men' => 49, 'women' => 51 }
+```
+
+Shares are percentages adding up to 100, or fractions adding up to 1. Every
+group needs a share, and no row may be in two groups.
+
+`set_targets(targets)` sets the targets of a scheme's only group, and
+`group_name:` names it. In a scheme with several groups, it replaces the
+targets of the group named and keeps its filter.
+
 ### Options
 
 | Option | Default | Meaning |
@@ -60,16 +97,16 @@ Variables are raked in the order given.
 
 ### Summary
 
-`result.summary` is a `Counterweight::Summary`. A scheme reports one summary per
-group in `result.report`, a hash keyed by group name.
+`result.report` holds one `Counterweight::Summary` per group, keyed by group
+name. `result.summary` is the short form for a scheme with a single group.
 
 | Reader | Meaning |
 |---|---|
-| `unweighted_total` | Number of rows |
-| `weighted_total` | Sum of the weights |
+| `unweighted_total` | Number of rows in the group |
+| `weighted_total` | Sum of their weights, after any scaling to group targets |
 | `efficiency` | Kish's weighting efficiency, in percent |
 | `iterations` | Raking passes run |
-| `min_weight`, `max_weight` | Smallest and largest weight |
+| `min_weight`, `max_weight` | Smallest and largest raked weight, before any scaling to group targets |
 | `weight_ratio` | Largest weight divided by the smallest |
 | `converged?` | `false` when raking stopped at `max_iterations` or stalled |
 
@@ -109,6 +146,14 @@ These follow weightipy.
 ### Differences from weightipy
 
 - The cap is exact by default (see above).
+- Filters are hashes or blocks, not pandas query strings.
+- A group without a filter holds every row, also next to filtered groups.
+  weightipy then drops the weights of the rows outside the filtered groups.
+- A group with no row to rake raises `NoCompleteRowsError`, and group targets
+  that miss a group or meet overlapping groups raise
+  `InvalidGroupTargetsError`. weightipy fails with pandas errors.
+- Group targets must add up to 100 or to 1. weightipy takes any shares, and
+  reads them as fractions when all are under 1.
 - `convcrit` is honoured. weightipy accepts it but always uses 0.01.
 - Schemes with a single variable produce a summary. weightipy fails to build
   its report for them with pandas 3.

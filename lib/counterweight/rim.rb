@@ -1,12 +1,13 @@
 module Counterweight
-  # A weighting scheme: target shares per variable, and the raking settings.
-  # Port of weightipy's Rim class (single group of targets for now).
+  # A weighting scheme: one or several groups of rows, each with its own
+  # targets, and the raking settings. Port of weightipy's Rim class.
   class Rim
+    # The name of the group of a scheme that names none, as in weightipy.
     DEFAULT_GROUP = '_default_name_'.freeze
-    # Same tolerance as numpy.allclose(sum, 100).
-    TARGET_SUM_TOLERANCE = 1e-8 + (1e-5 * 100)
 
-    attr_reader :name, :max_iterations, :convcrit, :cap, :cap_slack, :group_name, :targets
+    # group_targets: the share of the weighted total each group should hold,
+    # as set; empty when the groups are left at their own size.
+    attr_reader :name, :max_iterations, :convcrit, :cap, :cap_slack, :groups, :group_targets
 
     # name: optional label for the scheme.
     # cap: maximum weight, strictly above 1; 0 for none.
@@ -20,82 +21,73 @@ module Counterweight
       @convcrit = convcrit
       @cap = cap
       @cap_slack = cap_slack
-      @group_name = DEFAULT_GROUP
-      @targets = []
+      @groups = {}
+      @group_targets = {}
     end
 
-    # targets: { column => { code => share in percent } }, or an array of such
-    # hashes. Variables are raked in the order given.
-    def set_targets(targets, group_name: DEFAULT_GROUP)
-      @group_name = group_name
-      @targets = (targets.is_a?(Hash) ? [targets] : targets).flat_map(&:to_a).map do |column, shares|
-        [column, shares.to_h { |code, share| [Raking.normalize(code), share.to_f] }]
-      end
-      check_target_sums
+    def initialize_copy(source)
+      super
+      @groups = source.groups.dup
+    end
+
+    # Sets the targets of the scheme's only group, keeping its filter;
+    # group_name names or renames it. In a scheme with several groups,
+    # replaces the targets of the group named. See Group for the shape of
+    # targets.
+    def set_targets(targets, group_name: nil)
+      existing = groups.size > 1 ? named_group(group_name) : groups.each_value.first
+      name = group_name || existing&.name || DEFAULT_GROUP
+      group = Group.new(name, targets:, filter: existing&.filter)
+      # Only a scheme's sole group can change name, so no other group moves.
+      groups.clear unless existing&.name == name
+      groups[name] = group
       self
     end
 
-    # rows: an array of hashes holding one key per target column. A row with a
+    # Adds a group, or replaces the one of that name. See Group for the shapes
+    # of filter and targets; the filter can also be given as a block. A row in
+    # several groups takes its weight from the last of them.
+    def add_group(name, targets:, filter: nil, &block)
+      groups[name] = Group.new(name, targets:, filter: filter || block)
+      self
+    end
+
+    # shares: { group name => share }, as percentages adding up to 100 or as
+    # fractions adding up to 1. An empty hash leaves the groups at their own
+    # size.
+    def group_targets=(shares)
+      group_share_divisor(shares) unless shares.empty?
+      @group_targets = shares.dup
+    end
+
+    # rows: an array of hashes holding one key per target column.
+    #
+    # A row in no group gets no weight (nil). Within a group, a row with a
     # missing answer (nil or NaN) for any target variable is left out of the
     # raking and gets a weight of 1.
     def weight(rows)
-      check_columns(rows)
-      complete = complete_indices(rows)
-      raking = Raking.new(rows.values_at(*complete), targets, max_iterations:, convcrit:, cap:, cap_slack:).run
-      weights = spread(raking.weights, complete, rows.size)
+      raise InvalidTargetsError, 'The scheme has no targets.' if groups.empty?
 
-      Result.new(weights:, report: { group_name => summary(raking, weights) })
+      Weighting.new(rows, groups, group_fractions, max_iterations:, convcrit:, cap:, cap_slack:).result
     end
 
     private
 
-    def check_target_sums
-      targets.each do |column, shares|
-        sum = shares.values.sum
-        next if (sum - 100).abs <= TARGET_SUM_TOLERANCE
-
-        raise InvalidTargetsError,
-              %(The targets for the variable "#{column}" do not add up to 100. Target sum is: #{sum})
-      end
+    def group_share_divisor(shares)
+      sum = shares.values.sum
+      divisor = [1.0, 100.0].find { (sum - it).abs <= Group::TARGET_SUM_TOLERANCE * it / 100 }
+      divisor || raise(InvalidGroupTargetsError, "Group targets add up to #{sum}, not to 100 or to 1.")
     end
 
-    def check_columns(rows)
-      targets.map(&:first).each do |column|
-        raise InvalidTargetsError, %(Column "#{column}" not found in the rows.) if rows.none? { it.key?(column) }
-      end
+    def group_fractions
+      return {} if group_targets.empty?
+
+      divisor = group_share_divisor(group_targets)
+      group_targets.transform_values { it / divisor }
     end
 
-    def complete_indices(rows)
-      indices = rows.each_index.select { complete?(rows[it]) }
-      raise NoCompleteRowsError, 'No row has an answer for every target variable.' if indices.empty?
-
-      indices
-    end
-
-    def complete?(row)
-      targets.none? { |column, _| Raking.normalize(row[column]).nil? }
-    end
-
-    # Puts each raked weight back at its row; the other rows keep a weight of 1.
-    def spread(raked, indices, size)
-      weights = Array.new(size, 1.0)
-      indices.zip(raked) { |index, weight| weights[index] = weight }
-      weights
-    end
-
-    # As in weightipy, the totals cover every row while the other figures only
-    # cover the rows that were raked.
-    def summary(raking, weights)
-      min_weight, max_weight = raking.weights.minmax
-      Summary.new(
-        unweighted_total: weights.size,
-        weighted_total: weights.sum,
-        efficiency: Counterweight.weighting_efficiency(raking.weights),
-        iterations: raking.iterations,
-        min_weight:,
-        max_weight:,
-        converged: raking.converged?
-      )
+    def named_group(name)
+      groups.fetch(name) { raise ArgumentError, 'The scheme has several groups: give the name of one as group_name.' }
     end
   end
 end

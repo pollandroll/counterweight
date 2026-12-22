@@ -2,38 +2,45 @@
  "name": "two_variables",
  "weightipy_version": "0.4.2",
  "rim_params": {},
- "targets": [
-  [
-   "gender",
-   [
+ "groups": [
+  {
+   "name": "group",
+   "filter": null,
+   "targets": [
     [
-     "male",
-     49.0
+     "gender",
+     [
+      [
+       "male",
+       49.0
+      ],
+      [
+       "female",
+       51.0
+      ]
+     ]
     ],
     [
-     "female",
-     51.0
+     "age",
+     [
+      [
+       "18-34",
+       30.0
+      ],
+      [
+       "35-49",
+       40.0
+      ],
+      [
+       "50+",
+       30.0
+      ]
+     ]
     ]
    ]
-  ],
-  [
-   "age",
-   [
-    [
-     "18-34",
-     30.0
-    ],
-    [
-     "35-49",
-     40.0
-    ],
-    [
-     "50+",
-     30.0
-    ]
-   ]
-  ]
+  }
  ],
+ "group_targets": null,
  "rows": [
   {
    "id": 1,
@@ -1840,13 +1847,15 @@
    1.8359685094007527
   ],
   "report": {
-   "Total: unweighted": 300.0,
-   "Total: weighted": 300.0,
-   "Weighting efficiency": 83.4380236941819,
-   "Iterations required": 10.0,
-   "Minimum weight factor": 0.5181049985553953,
-   "Maximum weight factor": 1.8359685094007527,
-   "Weight factor ratio": 3.543622459771449
+   "group": {
+    "Total: unweighted": 300.0,
+    "Total: weighted": 300.0,
+    "Weighting efficiency": 83.4380236941819,
+    "Iterations required": 10.0,
+    "Minimum weight factor": 0.5181049985553953,
+    "Maximum weight factor": 1.8359685094007527,
+    "Weight factor ratio": 3.543622459771449
+   }
   }
  }
 }

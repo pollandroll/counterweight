@@ -2,38 +2,45 @@
  "name": "integer_codes",
  "weightipy_version": "0.4.2",
  "rim_params": {},
- "targets": [
-  [
-   "q1",
-   [
+ "groups": [
+  {
+   "name": "group",
+   "filter": null,
+   "targets": [
     [
-     1,
-     50.0
+     "q1",
+     [
+      [
+       1,
+       50.0
+      ],
+      [
+       2,
+       50.0
+      ]
+     ]
     ],
     [
-     2,
-     50.0
+     "q2",
+     [
+      [
+       10,
+       33.0
+      ],
+      [
+       20,
+       33.0
+      ],
+      [
+       30,
+       34.0
+      ]
+     ]
     ]
    ]
-  ],
-  [
-   "q2",
-   [
-    [
-     10,
-     33.0
-    ],
-    [
-     20,
-     33.0
-    ],
-    [
-     30,
-     34.0
-    ]
-   ]
-  ]
+  }
  ],
+ "group_targets": null,
  "rows": [
   {
    "id": 1,
@@ -1840,13 +1847,15 @@
    0.5013138691729786
   ],
   "report": {
-   "Total: unweighted": 300.0,
-   "Total: weighted": 300.0,
-   "Weighting efficiency": 73.22755784875245,
-   "Iterations required": 12.0,
-   "Minimum weight factor": 0.5013138691729786,
-   "Maximum weight factor": 2.7422883212965,
-   "Weight factor ratio": 5.470202382033584
+   "group": {
+    "Total: unweighted": 300.0,
+    "Total: weighted": 300.0,
+    "Weighting efficiency": 73.22755784875245,
+    "Iterations required": 12.0,
+    "Minimum weight factor": 0.5013138691729786,
+    "Maximum weight factor": 2.7422883212965,
+    "Weight factor ratio": 5.470202382033584
+   }
   }
  }
 }

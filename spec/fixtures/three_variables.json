@@ -2,59 +2,66 @@
  "name": "three_variables",
  "weightipy_version": "0.4.2",
  "rim_params": {},
- "targets": [
-  [
-   "gender",
-   [
+ "groups": [
+  {
+   "name": "group",
+   "filter": null,
+   "targets": [
     [
-     "male",
-     49.0
+     "gender",
+     [
+      [
+       "male",
+       49.0
+      ],
+      [
+       "female",
+       51.0
+      ]
+     ]
     ],
     [
-     "female",
-     51.0
+     "age",
+     [
+      [
+       "18-34",
+       30.0
+      ],
+      [
+       "35-49",
+       40.0
+      ],
+      [
+       "50+",
+       30.0
+      ]
+     ]
+    ],
+    [
+     "region",
+     [
+      [
+       "north",
+       25.0
+      ],
+      [
+       "south",
+       25.0
+      ],
+      [
+       "east",
+       25.0
+      ],
+      [
+       "west",
+       25.0
+      ]
+     ]
     ]
    ]
-  ],
-  [
-   "age",
-   [
-    [
-     "18-34",
-     30.0
-    ],
-    [
-     "35-49",
-     40.0
-    ],
-    [
-     "50+",
-     30.0
-    ]
-   ]
-  ],
-  [
-   "region",
-   [
-    [
-     "north",
-     25.0
-    ],
-    [
-     "south",
-     25.0
-    ],
-    [
-     "east",
-     25.0
-    ],
-    [
-     "west",
-     25.0
-    ]
-   ]
-  ]
+  }
  ],
+ "group_targets": null,
  "rows": [
   {
    "id": 1,
@@ -3561,13 +3568,15 @@
    0.7530670103934424
   ],
   "report": {
-   "Total: unweighted": 500.0,
-   "Total: weighted": 500.0,
-   "Weighting efficiency": 62.27857519106663,
-   "Iterations required": 15.0,
-   "Minimum weight factor": 0.319128365277161,
-   "Maximum weight factor": 5.066850744136568,
-   "Weight factor ratio": 15.877155701079845
+   "group": {
+    "Total: unweighted": 500.0,
+    "Total: weighted": 500.0,
+    "Weighting efficiency": 62.27857519106663,
+    "Iterations required": 15.0,
+    "Minimum weight factor": 0.319128365277161,
+    "Maximum weight factor": 5.066850744136568,
+    "Weight factor ratio": 15.877155701079845
+   }
   }
  }
 }
