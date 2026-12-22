@@ -67,7 +67,20 @@ RSpec.describe Counterweight::Result do
       result = scheme.weight(rows + [{ interview_id: 502, gender: 'male' }])
 
       expect { result.weights_by(:interview_id) }
-        .to raise_error(Counterweight::InvalidColumnError, 'Several rows hold 502 for "interview_id".')
+        .to raise_error(Counterweight::InvalidColumnError,
+                        'The rows at index 1 and 4 hold the same value for "interview_id".')
+    end
+
+    it 'reads 501.0 as 501, as for a code' do
+      result = scheme.weight(rows.map { it.merge(interview_id: it[:interview_id].to_f) })
+
+      expect(result.weights_by(:interview_id)).to eq(weights_by_id)
+    end
+
+    it 'refuses 501 and 501.0 as the same value' do
+      result = scheme.weight(rows + [{ interview_id: 501.0, gender: 'male' }])
+
+      expect { result.weights_by(:interview_id) }.to raise_error(Counterweight::InvalidColumnError, /index 0 and 4/)
     end
 
     it 'needs the rows, which a result built by hand may lack' do
@@ -77,7 +90,7 @@ RSpec.describe Counterweight::Result do
     end
   end
 
-  describe 'printing' do
+  describe 'keeping the rows to itself' do
     let(:rows) { [{ id: 1, gender: 'male' }, { id: 2, gender: 'female' }] }
     let(:result) { described_class.new(weights: [0.8, 1.2], report: {}, rows:) }
 
@@ -95,6 +108,44 @@ RSpec.describe Counterweight::Result do
       wrapped = "#<data Counterweight::Result\n weights=[0.8, 1.2],\n report={}>\n"
 
       expect(printed).to eq(["#{result.inspect}\n", wrapped])
+    end
+
+    it 'leaves the rows out of to_h' do
+      expect(result.to_h).to eq({ weights: [0.8, 1.2], report: {} })
+    end
+
+    it 'has no reader for the rows' do
+      expect(result).not_to respond_to(:rows)
+    end
+
+    it 'leaves the rows out of comparisons' do
+      expect(result).to eq(described_class.new(weights: [0.8, 1.2], report: {}))
+    end
+
+    it 'leaves the rows out of a Marshal dump' do
+      expect(Marshal.dump(result)).not_to include('gender')
+    end
+
+    it 'comes back from a Marshal dump equal and frozen' do
+      loaded = Marshal.load(Marshal.dump(result))
+
+      expect([loaded, loaded.frozen?]).to eq([result, true])
+    end
+
+    it 'comes back from a Marshal dump without its rows' do
+      loaded = Marshal.load(Marshal.dump(result))
+
+      expect { loaded.weights_by(:id) }.to raise_error(Counterweight::Error, /does not hold the rows/)
+    end
+
+    it 'leaves the rows out of YAML' do
+      require 'yaml'
+
+      expect(result.to_yaml).to eq("--- !ruby/object:Counterweight::Result\nweights:\n- 0.8\n- 1.2\nreport: {}\n")
+    end
+
+    it 'loses the rows in a copy made by with' do
+      expect { result.with(report: {}).weights_by(:id) }.to raise_error(Counterweight::Error, /does not hold the rows/)
     end
   end
 end

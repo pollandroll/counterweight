@@ -62,10 +62,14 @@ result.weights_by(:id)  # { 1 => 0.6, 2 => 0.76, 3 => 0.6, 4 => 2.04 }
 The result keeps the rows it was computed from, so sorting or filtering your
 array afterwards does not shift the weights. `weights_by` raises
 `InvalidColumnError` when a row has no value for the column, or when several
-rows hold the same one. A row in no group is kept, with a weight of `nil`.
+rows hold the same one. A row in no group is kept, with a weight of `nil`. As
+for a code, `501.0` and `501` are the same value, and the key is the integer.
 
-The rows are left out of `inspect`, `to_s` and pretty-printing, so that
-respondents' answers do not end up in logs. `result.to_h` still holds them.
+The rows are for `weights_by` alone. So that respondents' answers do not end
+up in logs or in a cache, the result has no reader for them and leaves them
+out of `inspect`, `to_h`, `==`, Marshal and YAML. A result that was dumped and
+loaded again, or copied with `with`, has lost them: call `weights_by` before
+caching, and cache the hash.
 
 ### Groups and filters
 

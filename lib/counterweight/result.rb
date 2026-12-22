@@ -1,9 +1,16 @@
 module Counterweight
   # weights: one per input row, in the same order; nil for a row in no group.
   # report: { group name => Summary }.
-  # rows: the rows that were weighted, for #weights_by.
-  Result = Data.define(:weights, :report, :rows) do
-    def initialize(weights:, report:, rows: nil) = super
+  #
+  # A result also keeps the rows that were weighted, for #weights_by alone:
+  # they are not a member, so that respondents' answers stay out of what is
+  # printed, compared or exported (inspect, ==, to_h, Marshal, YAML). A result
+  # that was dumped and loaded, or copied by #with, no longer holds them.
+  Result = Data.define(:weights, :report) do
+    def initialize(weights:, report:, rows: nil)
+      @rows = rows
+      super(weights:, report:)
+    end
 
     # The summary of a scheme that has a single group.
     def summary
@@ -14,44 +21,49 @@ module Counterweight
 
     # The weights as a hash, keyed by the value each row holds in a column
     # that identifies it: { row[column] => weight }. A row in no group is kept,
-    # with a weight of nil.
+    # with a weight of nil. As for a code, 501.0 and 501 are the same value,
+    # and the key is then the integer.
     def weights_by(column)
-      raise Error, 'This result does not hold the rows it was computed from.' if rows.nil?
+      raise Error, 'This result does not hold the rows it was computed from.' if @rows.nil?
 
-      rows.each_with_index.with_object({}) do |(row, index), by_value|
+      indices = {}
+      @rows.each_with_index do |row, index|
         value = identifier(row, column, index)
-        raise InvalidColumnError, %(Several rows hold #{value.inspect} for "#{column}".) if by_value.key?(value)
+        raise InvalidColumnError, same_value(column, indices[value], index) if indices.key?(value)
 
-        by_value[value] = weights[index]
+        indices[value] = index
       end
+      indices.transform_values { weights[it] }
     end
 
-    # The rows are left out of every printed form, so that respondents'
-    # answers do not end up in logs or error reports.
-    def inspect
-      "#<data #{self.class.name} weights=#{weights.inspect}, report=#{report.inspect}>"
+    # Marshal would otherwise dump the rows with the result, and then fail to
+    # load it.
+    def marshal_dump
+      to_h
     end
-    alias_method :to_s, :inspect
 
-    def pretty_print(printer)
-      printer.group(1, "#<data #{self.class.name}", '>') do
-        printer.breakable
-        printer.text('weights=')
-        printer.pp(weights)
-        printer.comma_breakable
-        printer.text('report=')
-        printer.pp(report)
-      end
+    def marshal_load(members)
+      initialize(**members)
+    end
+
+    def encode_with(coder)
+      coder.map = to_h.transform_keys(&:to_s)
     end
 
     private
 
     # What identifies a row. As for an answer, nil and NaN are no value.
     def identifier(row, column, index)
-      value = row[column]
-      return value unless Raking.normalize(value).nil?
+      value = Raking.normalize(row[column])
+      return value unless value.nil?
 
       raise InvalidColumnError, %(The row at index #{index} has no value for "#{column}".)
+    end
+
+    # The message names the rows and not the value, which may identify a
+    # respondent and would end up in logs.
+    def same_value(column, first, second)
+      %(The rows at index #{first} and #{second} hold the same value for "#{column}".)
     end
   end
 end
